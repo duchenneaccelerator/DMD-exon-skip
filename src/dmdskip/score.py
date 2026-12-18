@@ -11,12 +11,22 @@ be overfitting in the open.
 values from the eSkip-Finder database, blocked by source, exon, chemistry and
 length (weighted Spearman rho):
 
-    ese + binding        0.267   <- this scoring function
+    ese + binding + pos  0.287   <- this scoring function
+    ese + GC + pos       0.270
+    ese + binding        0.267
     ese + GC             0.257
     ese alone            0.254
     GC alone             0.223
+    position alone       0.178
     opening energy       0.003   <- RNA folding, on its own: nothing
     splice-site prob    -0.005   <- Pangolin, on its own: nothing
+
+Position is distance from the acceptor: sites near the exon's 5' end skip
+better, with measured efficiency falling monotonically from 17.3% median in
+the first fifth of an exon to 1.2% in the last. Carry the caveat that the
+field targets acceptor regions by convention, so two thirds of measurements
+sit in the first 40% of their exon and some of the effect may be search
+effort rather than biology.
 
 Two things follow. Binding energy correlates -0.89 with GC content, so most
 of what it contributes is base composition rather than structure, and the
@@ -79,10 +89,13 @@ class ScoredCandidate:
     splicesite: SpliceSiteFeatures | None
     rank_binding: float  # percentile within this exon and length, 0 = best
     rank_ese: float
+    rank_position: float
     rank_splice: float | None
     score: float  # sum of the rank terms, lower is better
     passes: bool
     flags: tuple[str, ...] = field(default_factory=tuple)
+
+    acceptor_distance: int = 0
 
     @property
     def name(self) -> str:
@@ -116,6 +129,8 @@ class ScoredCandidate:
             "covers_donor": self.splicesite.covers_donor if self.splicesite else "",
             "rank_binding": round(self.rank_binding, 5),
             "rank_ese": round(self.rank_ese, 5),
+            "rank_position": round(self.rank_position, 5),
+            "acceptor_distance": self.acceptor_distance,
             "rank_splice": (
                 round(self.rank_splice, 5) if self.rank_splice is not None else ""
             ),
@@ -244,10 +259,16 @@ def score_exon(
         a.binding_energy if a.binding_energy == a.binding_energy else float("inf")
         for a in accessibility
     ]
+    acceptor = context.exon_start
+    distances = [abs(c.offset - acceptor) for c in candidates]
+
     groups = [c.length for c in candidates]
     rank_binding = _percentile_ranks(binding, groups, descending=False)
     rank_ese = _percentile_ranks(
         [r.esr_sum for r in regulatory], groups, descending=True
+    )
+    rank_position = _percentile_ranks(
+        [float(d) for d in distances], groups, descending=False
     )
     rank_splice: list[float] | None = None
     if splice_scanner is not None:
@@ -261,7 +282,7 @@ def score_exon(
     for i, candidate in enumerate(candidates):
         flags = design_flags(candidate.aso, accessibility[i].self_energy)
         splice_rank = rank_splice[i] if rank_splice is not None else None
-        total = rank_binding[i] + rank_ese[i]
+        total = rank_binding[i] + rank_ese[i] + rank_position[i]
         if splice_rank is not None:
             total += splice_rank
         scored.append(
@@ -272,7 +293,9 @@ def score_exon(
                 splicesite=splicesite[i],
                 rank_binding=rank_binding[i],
                 rank_ese=rank_ese[i],
+                rank_position=rank_position[i],
                 rank_splice=splice_rank,
+                acceptor_distance=distances[i],
                 score=total,
                 passes=not flags,
                 flags=flags,

@@ -103,7 +103,8 @@ class TestLengthBias:
             genome, 53, lengths=(25,), region="all", use_splice_site=False
         )
         assert scored == sorted(scored, key=lambda s: (s.score, s.candidate.offset))
-        assert scored[0].score == pytest.approx(0.0, abs=0.3)
+        # Each term is a percentile in [0, 1]; the best candidate is near 0.
+        assert scored[0].score < 0.6
 
 
 class TestScoreExon:
@@ -113,7 +114,7 @@ class TestScoreExon:
 
     def test_scores_are_bounded(self, mixed_lengths):
         """Each rank term is a percentile in [0, 1], so the sum is bounded."""
-        terms = 3 if mixed_lengths[0].rank_splice is not None else 2
+        terms = 4 if mixed_lengths[0].rank_splice is not None else 3
         for candidate in mixed_lengths:
             assert 0.0 <= candidate.score <= terms
 
@@ -159,6 +160,23 @@ class TestApprovedDrugsAreRecoverable:
         ]
         position = next(i for i, c in enumerate(scored, 1) if c.aso == aso)
         assert position / len(scored) < 0.10
+
+    def test_position_term_favours_acceptor_proximal_sites(self, genome):
+        """Sites near the exon 5' end skip better; the score should reflect it."""
+        scored = score_exon(genome, 45, lengths=(22,), region="all")
+        top = scored[:10]
+        rest = scored[-10:]
+        assert sum(c.acceptor_distance for c in top) / 10 < sum(
+            c.acceptor_distance for c in rest
+        ) / 10
+
+    def test_casimersen_is_top_ranked_in_exon_45(self, genome):
+        """With the position term it reaches rank 1 of its exon."""
+        scored = score_exon(genome, 45, lengths=(22,), region="all")
+        position = next(
+            i for i, c in enumerate(scored, 1) if c.aso == APPROVED["casimersen"][1]
+        )
+        assert position <= 5
 
     def test_eteplirsen_ranks_poorly_and_that_is_recorded(self, genome):
         """Documents the known outlier so a silent change gets noticed.

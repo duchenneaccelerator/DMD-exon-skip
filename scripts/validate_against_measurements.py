@@ -55,6 +55,9 @@ COMBOS = {
     "= ese+gc": ("ese", "gc"),
     "= ese+gc+binding": ("ese", "gc", "binding"),
     "= ese only": ("ese",),
+    "= ese+pos": ("ese", "position"),
+    "= ese+gc+pos": ("ese", "gc", "position"),
+    "= ese+binding+pos": ("ese", "binding", "position"),
 }
 
 
@@ -164,6 +167,7 @@ def main() -> int:
             row["sequence"]
         )
         features = {
+            "position": abs(offset - context.exon_start),
             "binding": acc.binding_energy,
             "ese": reg.esr_sum,
             "gc": gc,
@@ -187,10 +191,11 @@ def main() -> int:
             key.append(row["_length"])
         blocks[tuple(key)].append((row, features))
 
-    feature_names = ["binding", "ese", "gc", "opening", "ese_resid"] + (
+    feature_names = ["position", "binding", "ese", "gc", "opening", "ese_resid"] + (
         ["splice"] if use_splice else []
     )
     directions = {
+        "position": -1,
         "binding": -1,
         "ese": 1,
         "gc": 1,
