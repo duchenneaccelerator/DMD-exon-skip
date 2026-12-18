@@ -60,6 +60,66 @@ ALL_FEATURES = SEQUENCE_FEATURES + EXTRA_FEATURES
 LENGTHS = (20, 21, 22, 25, 30)
 
 
+#: Features whose training support we check before trusting a prediction. A
+#: gradient-boosted tree extrapolates flat outside the range it was fitted on,
+#: so a candidate in an unsampled corner gets the value of the nearest sampled
+#: one and can be ranked top on no evidence at all. That is not hypothetical
+#: here: windows starting at or past the donor site have three measurements in
+#: the whole database, from two oligomers, both measuring 0% skipping -- and
+#: distance_from_donor is the model's single most important feature.
+SUPPORT_CHECKED = ["distance_from_donor", "distance_from_acceptor", "length"]
+
+#: Minimum training rows in a feature's local band for a prediction to count as
+#: supported.
+MIN_SUPPORT = 20
+
+#: Minimum exonic bases a window must cover to be ranked.
+#:
+#: This is the guard that matters, and it is empirical rather than cautious.
+#: In the training data, windows covering 6 or more exonic bases are 94% of
+#: rows and reach a median 12.7% skipping; wholly intronic windows are 97 rows
+#: from 30 oligomers and reach a median of 2.9%. So intronic targeting is
+#: sampled, and it is mostly bad. The model nonetheless ranks intronic windows
+#: top when they are allowed -- their AT-rich composition flatters the GC and
+#: energy features -- which is a miscalibration, not a discovery. Worse, windows
+#: beginning *past the donor site* have three measurements in the entire
+#: database, from two oligomers, both 0%, and distance_from_donor is the model's
+#: single most important feature.
+#:
+#: Junction-spanning windows that still cover the exon are kept, because
+#: casimersen crosses the intron 44 acceptor junction and is an approved drug.
+MIN_EXONIC_BASES = 6
+
+
+def training_support(rows: list[dict[str, str]]) -> dict[str, list[float]]:
+    """Collect the observed values of each support-checked feature."""
+    return {
+        name: sorted(float(r[name]) for r in rows if r.get(name))
+        for name in SUPPORT_CHECKED
+    }
+
+
+def supported(values: dict[str, list[float]], candidate: dict[str, float]) -> bool:
+    """Is this candidate inside the region the training data actually covers?
+
+    Checks, per feature, that at least ``MIN_SUPPORT`` training rows lie within
+    a window around the candidate's value. A hard min/max range is not enough:
+    the donor-side gap is interior to the observed range, not beyond its edge.
+    """
+    if candidate.get("exonic_bases", 0) < MIN_EXONIC_BASES:
+        return False
+    for name in SUPPORT_CHECKED:
+        observed = values.get(name) or []
+        if not observed:
+            continue
+        target = candidate[name]
+        width = max(5.0, 0.02 * (observed[-1] - observed[0]))
+        nearby = sum(1 for v in observed if abs(v - target) <= width)
+        if nearby < MIN_SUPPORT:
+            return False
+    return True
+
+
 def train(features_path: str, extra_path: str | None, holdout: list[int] | None = None):
     """Fit on located measurements, with per-source offsets.
 
@@ -92,21 +152,33 @@ def train(features_path: str, extra_path: str | None, holdout: list[int] | None 
     sources = [r["source"] or "(unknown)" for r in rows]
     model, _ = fit_with_source_offsets(X, y, sources)
     print(f"trained on {len(rows)} measurements", file=sys.stderr)
-    return model
+    return model, training_support(rows)
 
 
-def score_exon(genome, model, exon: int, lengths) -> dict[str, object]:
+def score_exon(
+    genome,
+    model,
+    support: dict[str, list[float]],
+    exon: int,
+    lengths,
+    region: str = "exon",
+    intron_reach: int = 30,
+    allow_extrapolation: bool = False,
+) -> dict[str, object]:
     context = genome.exon_context(exon, 200)
     scanner = AccessibilityScanner(context.sequence)
     scores_table = regulatory.load_scores()
 
     rows = []
-    for candidate in generate(genome, exon, lengths=lengths):
+    for candidate in generate(
+        genome, exon, lengths=lengths, region=region, intron_reach=intron_reach
+    ):
         features = features_for_window(context, candidate.offset, candidate.length, scanner)
         reg = regulatory.features_for(candidate.target, scores_table).as_dict()
         vector = [features.as_dict().get(n, reg.get(n, float("nan"))) for n in ALL_FEATURES]
         flags = design_flags(candidate.aso, self_structure_energy(candidate.aso))
-        rows.append((candidate, vector, not flags))
+        in_support = allow_extrapolation or supported(support, features.as_dict())
+        rows.append((candidate, vector, not flags and in_support))
 
     X = np.array([v for _, v, _ in rows], dtype=float)
     predictions = model.predict(X)
@@ -161,6 +233,22 @@ def main() -> int:
     parser.add_argument("--exons", nargs="+", type=int, required=True)
     parser.add_argument("--report")
     parser.add_argument(
+        "--region",
+        default="exon",
+        choices=["exon", "all", "acceptor", "donor"],
+        help=(
+            "search region. 'exon' is exonic windows only; 'all' also allows "
+            "windows crossing into the flanking introns, which is not "
+            "hypothetical -- casimersen crosses the intron 44 acceptor junction"
+        ),
+    )
+    parser.add_argument("--intron-reach", type=int, default=30)
+    parser.add_argument(
+        "--allow-extrapolation",
+        action="store_true",
+        help="rank candidates the training data does not cover (not advised)",
+    )
+    parser.add_argument(
         "--holdout",
         nargs="*",
         type=int,
@@ -169,11 +257,23 @@ def main() -> int:
     args = parser.parse_args()
 
     genome = load_genome()
-    model = train(args.features, args.extra, args.holdout)
+    model, support = train(args.features, args.extra, args.holdout)
     if args.holdout:
         print(f"held out of training: exons {args.holdout}", file=sys.stderr)
 
-    results = [score_exon(genome, model, exon, LENGTHS) for exon in args.exons]
+    results = [
+        score_exon(
+            genome,
+            model,
+            support,
+            exon,
+            LENGTHS,
+            args.region,
+            args.intron_reach,
+            args.allow_extrapolation,
+        )
+        for exon in args.exons
+    ]
 
     lines = [
         "# Candidate-window score distributions, by exon",
