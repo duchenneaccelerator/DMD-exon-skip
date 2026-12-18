@@ -18,7 +18,10 @@ treated as order-of-magnitude only.
 2. **But the in-frame exons are the easiest targets, not the ones to discard.** A
    nonsense mutation in an in-frame exon needs *one* ASO and leaves the frame
    intact by construction. Half the small-lesion population (47.9%) is reachable
-   by single-exon skipping. **[S]**
+   by single-exon skipping. **[S]** Totalled up they are **9.8% of all DMD**, and
+   the 20 of them sitting in the often-asymptomatic R7–R18 stretch are **5.37%**
+   — twice either umbrella, at one ASO per patient instead of two. This is the
+   largest finding in the analysis and it reorders the strategy. **§7b.**
 3. **Both proposed umbrellas are sound.** 17–22 and 54–59 are each a run of
    consecutive out-of-frame exons sitting in a region where truncated dystrophin
    is known to be tolerated. Valid pairings exist for every member. **[C]**
@@ -39,7 +42,7 @@ treated as order-of-magnitude only.
 Computed exon phases from our transcript model (`length % 3`, CDS 11,058 nt,
 3,686 aa — both check out against RefSeq). **[C]**
 
-In-frame exons (length divisible by 3), 23 of 79:
+In-frame exons (length divisible by 3), **40 of 79**:
 
 > 3, 4, 5, 9, 10, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
 > 35, 36, 37, 38, 39, 40, 41, 42, 47, 48, 49, 60, 64, 71, 72, 73, 74, 77, 79
@@ -445,6 +448,71 @@ programme with exon 2.** That is a better home for it on every axis.
 
 ---
 
+## 7b. The in-frame exons as a class — the biggest finding here
+
+Section 1 treated the in-frame exons as a correction to the sketch. Totalled up,
+they are more than that: they are the largest untapped opportunity in the gene,
+and they reorder the strategy.
+
+Summing the small-lesion column over every single in-frame exon in Leckie Table
+1: **36.3% of small lesions across 34 exons**, which is **9.8% of all DMD ≈
+780–1,180 US patients**. **[C from S]** That is the same order as the entire exon
+51 franchise (10.6%), and it is reachable **one ASO at a time, with no cocktail**.
+
+This is a lower bound. Six in-frame exons (49, 71, 72, 73, 77, 79) have no row in
+Table 1 at all, and the paper's own Table 3 puts single-skip applicability for
+small lesions at **47.9%**, against the 43.2% I can reconstruct from Table 1
+singles. The missing ~5 points are exons below the 0.05% reporting threshold.
+**[S]**
+
+Now filter by domain, using the BMD structure–phenotype evidence from §5: **[C]**
+
+| region | in-frame exons | % small lesions | % of all DMD |
+|---|---|---|---|
+| **R7–R18 (exons 24–47), often asymptomatic when deleted** | **20** | **19.9%** | **5.37%** |
+| R1–R6 (11–23), mild | 5 | 7.4% | 2.00% |
+| R19–R24 (48–61), mild | 2 | 1.3% | 0.35% |
+| ABD1 / hinge 1 (1–10), cardiac risk | 5 | 5.2% | 1.40% |
+| hinge 4 / CRD / C-term (62–79), avoid | 2 | 2.5% | 0.68% |
+
+**The headline: 20 single-ASO targets sitting in the one stretch of dystrophin
+that human genetics says is often asymptomatic when deleted, together covering
+5.37% of all DMD — roughly 430–640 US patients.** **[E]** They are exons 24–42
+and 47, minus the out-of-frame ones: 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
+35, 36, 37, 38, 39, 40, 41, 42, 47.
+
+### Why this outranks the umbrellas
+
+| | in-frame R7–R18 class | umbrella 17–22 |
+|---|---|---|
+| % of all DMD | **5.37%** | 2.6% |
+| US patients | ~430–640 | ~210–310 |
+| ASOs | 20 | 6 |
+| ASOs **per patient** | **1** | 2 |
+| combination approval needed | **no** | yes, for every pair |
+| protein functionality evidence | **best in the gene** | good |
+
+Twice the patients, and each one needs a single-agent product. The FDA burden of
+showing each component *and* the combination safe — the thing that makes a
+6-ASO umbrella expensive per approved indication **[S]** — does not arise at all.
+
+The catch is that it is 20 products rather than one trial, each serving 40–90
+patients. That is not an umbrella trial; it is a **platform**: identical
+chemistry, backbone and delivery, differing only in 20–30 nt of sequence. The
+right regulatory shape is a master protocol with per-exon sub-studies, where the
+platform is established once and each new exon is a sequence change. Precisely
+the structure the PMO franchise already walked through three times.
+
+### What this changes
+
+Jesse's framing was "amenable list, then umbrella trials, then rod-domain stop
+codons". On these numbers the order should be **in-frame rod exons first (as a
+platform), umbrellas second**. The umbrellas remain the right answer for patients
+whose exon has no single-ASO route — but that is the harder, smaller half of the
+problem, and there is no reason to solve it first.
+
+---
+
 ## 8. Ranked shortlist of first targets
 
 Ranked on: (1) is the resulting protein known to work in humans, (2) how many
@@ -470,6 +538,11 @@ These three should go straight into the scoring pipeline as the first non-hotspo
 targets. **The choice between them should be made on predicted skipping
 efficiency, which is what this repo computes** — they are near-equivalent on
 every other axis. That is the clean handoff from strategy to the model.
+
+Note that all three sit inside the 20-exon in-frame R7–R18 platform of §7b. The
+proof of principle and the platform are the same programme: exon 35 is simply the
+largest member of it. The other 17 members (24, 25, 26, 27, 28, 29, 30, 31, 32,
+33, 36, 37, 38, 39, 40, 41, 42, 47) follow the same path with no new biology.
 
 ### Tier 2 — the umbrellas, in order
 

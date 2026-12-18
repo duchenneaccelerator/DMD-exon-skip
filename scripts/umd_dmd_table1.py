@@ -212,6 +212,55 @@ def minimal_blocks(x: int, lengths: dict[int, int], max_span: int = 4):
     return sorted(found, key=lambda t: (t[2], t[3]))
 
 
+
+# Domain zones, from the BMD structure-phenotype evidence summarised in
+# docs/exon-prioritization.md section 5. Exon ranges, inclusive.
+ZONES = [
+    (24, 47, "R7-R18 often asymptomatic"),
+    (11, 23, "R1-R6 mild"),
+    (48, 61, "R19-R24 mild"),
+    (1, 10, "ABD1/hinge1 cardiac risk"),
+    (62, 79, "hinge4/CRD/C-term avoid"),
+]
+
+
+def zone(exon: int) -> str:
+    for lo, hi, name in ZONES:
+        if lo <= exon <= hi:
+            return name
+    return "?"
+
+
+def in_frame_class(lengths: dict[int, int]) -> None:
+    """Section 7b: the in-frame exons totalled up, by domain zone."""
+    singles = [(int(t), float(s)) for t, _a, _d, s, _u in rows()
+               if "&" not in t and s]
+    inf = [(e, p) for e, p in singles if lengths[e] % 3 == 0]
+    oof = [(e, p) for e, p in singles if lengths[e] % 3]
+    tot = sum(p for _, p in inf)
+
+    print(f"in-frame singles:               {len(inf):>2} exons, "
+          f"{tot:>5.1f}% of small lesions")
+    print(f"out-of-frame (indel-compensated): {len(oof)} exons, "
+          f"{sum(p for _, p in oof):>5.1f}%")
+    print(f"  -> in-frame class = {tot * SMALL_LESION_SHARE:.2f}% of all DMD")
+    print("  (lower bound: Leckie Table 3 puts single-skip at 47.9% of small "
+          "lesions; exons below the 0.05% reporting threshold are not in Table 1)")
+
+    missing = [e for e in sorted(lengths)
+               if lengths[e] % 3 == 0 and e not in {x for x, _ in inf}]
+    print(f"  in-frame exons with no Table 1 row: {missing}")
+
+    print("\nby domain zone:")
+    for _lo, _hi, name in ZONES:
+        sel = [(e, p) for e, p in inf if zone(e) == name]
+        s_ = sum(p for _, p in sel)
+        print(f"  {name:>26}: {len(sel):>2} exons, {s_:>5.1f}% of small lesions"
+              f" = {s_ * SMALL_LESION_SHARE:.2f}% of all DMD")
+        if name.startswith("R7-R18"):
+            print(f"  {'':>26}  {sorted(e for e, _ in sel)}")
+
+
 def main() -> int:
     lengths = exon_lengths()
     total = sum(lengths.values())
@@ -244,6 +293,9 @@ def main() -> int:
             opts = minimal_blocks(x, lengths)[:3]
             txt = ", ".join(f"{a}-{b}" if a != b else str(a) for a, b, _, _ in opts)
             print(f"    exon {x:>2} ({lengths[x]:>3} nt, phase {lengths[x] % 3}): {txt}")
+
+    print("\n--- in-frame exons as a class (section 7b) ---")
+    in_frame_class(lengths)
 
     if "--check" in sys.argv:
         print()
