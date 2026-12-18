@@ -667,12 +667,42 @@ available.
 (R6–R7). Slightly smaller, slightly more proximal.
 
 **3. Exon 34, single skip.** 2.2% of small lesions, aa 1559–1615 (R12–R13).
-Essentially interchangeable with 35; pick on predicted skipping efficiency.
+Essentially interchangeable with 35.
 
-These three should go straight into the scoring pipeline as the first non-hotspot
-targets. **The choice between them should be made on predicted skipping
-efficiency, which is what this repo computes** — they are near-equivalent on
-every other axis. That is the clean handoff from strategy to the model.
+> **Superseded sub-conclusion, kept because the correction matters.** An earlier
+> version of this section said the choice between the three "should be made on
+> predicted skipping efficiency, which is what this repo computes". **That is not
+> possible, and the reason is now measured rather than suspected.**
+>
+> A model fitted on 3,587 eSkip-Finder measurements (717 oligomers, 32 exons),
+> held out *by exon*, with per-source offsets fitted in training and zeroed at
+> prediction, gives **negative R² on held-out exons for every feature set** —
+> predicting an unseen exon's absolute Skip[%] is worse than predicting the
+> global mean. That is the source confound, not a tuning failure. Within-exon
+> ranking does transfer: within-panel Spearman **+0.331** on held-out exons with
+> source, exon, concentration, delivery and chemistry held fixed (bare
+> accessibility measured +0.003 on the same comparison). **[S, this project's
+> eSkip-Finder analysis; see its PR]**
+>
+> So the model can say which *window within* exon 35 is the best bet, and cannot
+> say whether exon 35 is an easier target than exon 34. **Which exon to target is
+> therefore a decision for prevalence, domain biology and design slack — never
+> for predicted skipping efficiency.** The model's job starts after the exon is
+> chosen.
+
+Exon 35 is the pick, on two axes that are cross-exon valid and agree:
+
+1. **Prevalence** — 2.8% vs 2.4% (exon 23) and 2.2% (exon 34) of small lesions.
+   **[S]**
+2. **Design slack** — pass rate 88% / 959 passing candidates, against 72% / 903
+   for exon 23 and 89% / 931 for exon 34. **[C]** See §7b; this measure is
+   cross-exon valid precisely because it does not use the score.
+
+Exon 34 is a legitimate co-lead on design slack and only loses on prevalence. If
+a programme wanted two shots on goal from the platform, 35 and 34 are the pair.
+
+The handoff to the model is therefore narrower than first stated: it picks the
+**lead oligomer within** exon 35, not the exon.
 
 Note that all three sit inside the 20-exon in-frame R7–R18 platform of §7b. The
 proof of principle and the platform are the same programme: exon 35 is simply the
