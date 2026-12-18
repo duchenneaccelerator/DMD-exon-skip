@@ -178,18 +178,22 @@ not — runs 34 at 89%, 35 at 88%, 23 at 72% with junction windows, and
 **Lead sequences to test first** [C], both out-of-sample, verified against
 this repo's own reference:
 
-| exon | site | sequence 5'->3' |
-|---|---|---|
-| 35 | `H35A(+81+100)` | `CCAACGTCTCCTTCTTGCCC` |
-| 35 | `H35A(+21+45)` | `ACTCTTCAGGTGCACCTTCTGTTTC` |
-| 34 | `H34A(+14+33)` | `GCATTTCTCCAACTGTTGCT` |
-| 34 | `H34A(+43+64)` | `TTTCCTTTCGCATCTTACGGGA` |
+| exon | site | nt | sequence 5'->3' |
+|---|---|---|---|
+| 35 | `H35A(+93+112)` | 20 | `GTTTATCTTCCACCAACGTC` |
+| 35 | `H35A(+81+110)` | 30 | `TTATCTTCCACCAACGTCTCCTTCTTGCCC` |
+| 35 | `H35A(+19+48)` | 30 | `GATACTCTTCAGGTGCACCTTCTGTTTCTC` |
+| 34 | `H34A(+37+56)` | 20 | `CGCATCTTACGGGACAATTT` |
 
-Two sites roughly 60 nt apart in the same exon is the operationally useful
-form of design slack: an independent fallback, not a shifted window on the
-same site. All four were derived twice, independently, from this repo's
-reference and from the prioritization thread's, and agree character for
-character.
+Each was derived twice, independently, from this repo's reference and from the
+prioritization thread's, and agrees character for character.
+
+**Exon 35 keeps two genuinely independent sites** — `H35A(+81+110)` and
+`H35A(+19+48)`, 32 nt apart and non-overlapping — which is the operationally
+useful form of design slack: a real fallback, not a shifted window on the same
+site. **Exon 34 does not.** Its lead `H34A(+37+56)` overlaps what had looked
+like a separate second site by 14 nt, so that exon offers one region, not two.
+Exon 34 remains a co-lead on pass rate and is weaker on site independence.
 
 **Corrections to the earlier arithmetic [E]:** rare exons are 0.05–1.8% of
 DMD, not >2%. The 450-patient figure implies a 15,000 US denominator; at a
@@ -296,6 +300,17 @@ adding ESE to +0.400. Neither feature is worthless — length acts only on PMO
 and is zero for 2'-OMe, so pooling chemistries adds noise to half the rows,
 and ESE double-counts part of what GC carries. A fitted, chemistry-aware model
 should beat any hand-weighted sum, and does.
+
+**A model is most confident exactly where it is least informed.** Widening
+candidate scope to include junction windows promoted wholly intronic windows
+past the donor to the top of both lead exons — and the database says that is
+miscalibration, not discovery. Wholly intronic windows are 97 rows from 30
+oligomers at a median 2.9% skipping, against 12.7% for windows carrying six or
+more exonic bases. Windows beginning past the donor have **three measurements
+in the entire database**, both oligomers at 0% — while distance-from-donor is
+the fitted model's single most important feature. A min/max range check does
+not catch this, because the unobserved gap is interior to the observed range.
+Check training density per region, not just whether a value is in range.
 
 **Cross-exon claims move when the model moves.** Any statement comparing one
 exon to another that is built on the score will change when the scoring
