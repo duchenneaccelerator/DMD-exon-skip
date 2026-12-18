@@ -119,3 +119,37 @@ class TestCandidateProperties:
             assert candidate.name == context.describe_site(
                 candidate.offset, candidate.length
             )
+
+
+class TestDefaultLengths:
+    """Regression: the default silently excluded two approved drugs.
+
+    DEFAULT_LENGTHS was (25,) on main for several commits, so any caller using
+    the default produced 25-mer-only results without saying so. Before that it
+    was (20, 25, 30), which made viltolarsen (21 nt) and casimersen (22 nt)
+    impossible to generate at all.
+    """
+
+    def test_spans_every_approved_drug_length(self):
+        from dmdskip.candidates import DEFAULT_LENGTHS
+
+        for length in (21, 22, 25, 30):  # vilto, casi, golo, etep
+            assert length in DEFAULT_LENGTHS
+
+    def test_default_generates_multiple_lengths(self, genome):
+        from dmdskip.candidates import DEFAULT_LENGTHS
+
+        lengths = {c.length for c in generate(genome, 51, region="exon")}
+        assert lengths == set(DEFAULT_LENGTHS)
+
+    @pytest.mark.parametrize(
+        "exon,aso",
+        [
+            (53, "CCTCCGGTTCTGAAGGTGTTC"),  # viltolarsen, 21 nt
+            (53, "GTTGCCTCCGGTTCTGAAGGTGTTC"),  # golodirsen, 25 nt
+            (51, "CTCCAACATCAAGGAAGATGGCATTTCTAG"),  # eteplirsen, 30 nt
+        ],
+    )
+    def test_approved_drugs_reachable_with_defaults(self, genome, exon, aso):
+        produced = {c.aso for c in generate(genome, exon, region="all")}
+        assert aso in produced

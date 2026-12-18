@@ -15,8 +15,10 @@ from .sequence import ExonContext, GenomicReference, reverse_complement
 
 Region = Literal["exon", "acceptor", "donor", "all"]
 
-# Approved DMD drugs run 21-30 nt; most published panels sit in 20-30.
-DEFAULT_LENGTHS = (25,)
+# Approved DMD drugs run 21-30 nt; most published panels sit in 20-30. The
+# default spans all four approved lengths: an earlier (20, 25, 30) silently
+# made viltolarsen (21 nt) and casimersen (22 nt) impossible to generate.
+DEFAULT_LENGTHS = (20, 21, 22, 25, 30)
 
 
 @dataclass(frozen=True)
