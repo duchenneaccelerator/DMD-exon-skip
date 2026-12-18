@@ -1,0 +1,58 @@
+{
+  "_comment": [
+    "Ground truth for checking a local reimplementation of the eSkip-Finder SVR",
+    "WITHOUT querying eskip-finder.org, whose robots.txt disallows all automated",
+    "access (User-agent: *, DisAllow: /).",
+    "Source: Chiba et al., eSkip-Finder, Nucleic Acids Research 2021, gkab442,",
+    "supplementary Table S4. Article is CC BY 4.0. Sequences transcribed from the",
+    "supplementary .docx; the three ASO names were each verified to be the exact",
+    "reverse complement of the named window of the exon below.",
+    "Caveat: the exon string as printed is 201 nt. We have not reconciled that",
+    "against a COL7A1 reference; the acceptor-frame offsets are counted from the",
+    "5' end, so any discrepancy would sit at the 3' end and does not affect these",
+    "three oligomers."
+  ],
+  "source": {
+    "citation": "Chiba S, et al. eSkip-Finder. Nucleic Acids Res. 2021;49(W1):W193-W198. doi:10.1093/nar/gkab442",
+    "table": "Supplementary Table S4",
+    "licence": "CC BY 4.0"
+  },
+  "gene": "COL7A1",
+  "exon": 73,
+  "chemistry": "PMO",
+  "input": {
+    "exon": "GGCCCCATCGGCTTTCCTGGAGAACGCGGGCTGAAGGGCGACCGTGGAGACCCTGGCCCTCAGGGGCCACCTGGTCTGGCCCTTGGGGAGAGGGGCCCCCCCGGGCCTTCCGGCCTTGCCGGGGAGCCTGGAAAGCCTGGTATTCCCGGGCTCCCAGGCAGGGCTGGGGGTGTGGGAGAGGCAGGAAGGCCAGGAGAGAGG",
+    "upstream_intron_200": "CTGCGGGAGATCGTGGAGACCTGGGATGAGAGCTCTGGTAGCTTCCTGCCTGTGCCCGAACGGCGTCGAGGCCCCAAGGGGGACTCAGGCGAACAGGGCCCCCCAGGCAAGGAGGTGAGCAGAAGTGGCTCAGTGGGTTGTGCCCCGTGGAGTGGGGTGTAGCTGTACAGCCACCAGCATTCTCTCTTCCACTCCTGCAG",
+    "downstream_intron_200": "GTGAGGCTGGGGGCTGGCCAGGAGAGTGAGGGAAGAGGGGTTGGGAGGGGTGGGACCCCCCATGGGCTTGGCCCTCACCCGCTATTTGCATTTCAGGGAGAACGGGGAGAGAAAGGAGAACGTGGAGAACAGGTGGGCTGCGATGGGCTTCGTGGGGCAGGCTGTCTGGAGGCTGTGCTGGGGCTGCCACCCCATTTTCT"
+  },
+  "oligos": [
+    {
+      "name": "H73A(+16+40)",
+      "sequence": "CGCCCUUCAGCCCGCGUUCUCCAGG",
+      "length": 25,
+      "eskip_finder_predicted_percent": 60,
+      "eskip_finder_rank": 1,
+      "experimental_percent": 100,
+      "experimental_rank": 1
+    },
+    {
+      "name": "H73A(+21+40)",
+      "sequence": "CGCCCUUCAGCCCGCGUUCU",
+      "length": 20,
+      "eskip_finder_predicted_percent": 48,
+      "eskip_finder_rank": 2,
+      "experimental_percent": 85,
+      "experimental_rank": 2
+    },
+    {
+      "name": "H73A(+16+35)",
+      "sequence": "UUCAGCCCGCGUUCUCCAGG",
+      "length": 20,
+      "eskip_finder_predicted_percent": 23,
+      "eskip_finder_rank": 3,
+      "experimental_percent": 40,
+      "experimental_rank": 3
+    }
+  ],
+  "experimental_source": "Ham KA, Aung-Htut MT, Fletcher S, Wilton SD. Int J Mol Sci. 2020;21:7705. doi:10.3390/ijms21207705"
+}
