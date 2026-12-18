@@ -507,6 +507,51 @@ right regulatory shape is a master protocol with per-exon sub-studies, where the
 platform is established once and each new exon is a sequence change. Precisely
 the structure the PMO franchise already walked through three times.
 
+### Is the platform actually designable? Checked, yes
+
+A 20-exon platform is worth nothing if some members have no usable ASO site. Ran
+the scan pipeline over all 20 (`scripts/rank_all_exons.py --exons 24,...,47`):
+**every one has hundreds of candidates surviving the design filters, minimum 372
+(exon 38), maximum 1,092 (exon 42)**. No member is design-limited. **[C]**
+
+This check is legitimate across exons even though the *scores* are not. The
+score is a rank sum computed within an exon, so it cannot be compared between
+exons — but `passes` is an absolute, sequence-intrinsic filter (GC bounds,
+G-quadruplex, homopolymer run, self-structure), so pass **rate** is comparable.
+**[C]**
+
+| exon | nt | candidates | passing | pass rate |
+|---|---|---|---|---|
+| 41 | 183 | 1,102 | 1,057 | 96% |
+| 42 | 195 | 1,162 | 1,092 | 94% |
+| 37 | 171 | 1,042 | 932 | 89% |
+| **34** | 171 | 1,042 | 931 | **89%** |
+| **35** | 180 | 1,087 | 959 | **88%** |
+| 29–33, 39, 47, 26, 30, 32 | — | — | — | 76–87% |
+| **23** | 213 | 1,252 | 903 | **72%** |
+| 27, 28, 33, 36, 40, 24 | — | — | — | 60–71% |
+| 38 | 123 | 802 | 372 | 46% |
+
+Median pass rate 77%, range 46–96%.
+
+**These counts are scoring-independent, and that has been verified rather than
+assumed.** The scoring function changed underneath this analysis — the folding
+and splice terms were dropped when scoring was revalidated against the
+eSkip-Finder measurements. Re-running all 21 exons under the new scorer returns
+**identical pass counts for every one**. **[C]** That is the expected result,
+since `passes` reads only the oligo's own sequence and self-structure, and it is
+the concrete reason this measure survives changes to the model when a
+score-derived measure would not.
+
+**This also bears on the exon 35 / 23 / 34 tie-break.** I had flagged that exon
+23 would win a naive best-window comparison simply by being longer (213 nt vs 180
+and 171, so ~29% more draws). It does generate the most raw candidates — and then
+loses most of the advantage to design flags, ending with *fewer* passing
+candidates than exon 35 despite being 33 nt longer. On design slack the order is
+**34 ≈ 35 > 23**, which combined with prevalence (35: 2.8%, 23: 2.4%, 34: 2.2% of
+small lesions) leaves **exon 35 in front**. Not decisive on its own, but it is a
+cross-exon-valid measure and it points the same way as prevalence.
+
 ### What this changes
 
 Jesse's framing was "amenable list, then umbrella trials, then rod-domain stop
@@ -631,12 +676,42 @@ available.
 (R6–R7). Slightly smaller, slightly more proximal.
 
 **3. Exon 34, single skip.** 2.2% of small lesions, aa 1559–1615 (R12–R13).
-Essentially interchangeable with 35; pick on predicted skipping efficiency.
+Essentially interchangeable with 35.
 
-These three should go straight into the scoring pipeline as the first non-hotspot
-targets. **The choice between them should be made on predicted skipping
-efficiency, which is what this repo computes** — they are near-equivalent on
-every other axis. That is the clean handoff from strategy to the model.
+> **Superseded sub-conclusion, kept because the correction matters.** An earlier
+> version of this section said the choice between the three "should be made on
+> predicted skipping efficiency, which is what this repo computes". **That is not
+> possible, and the reason is now measured rather than suspected.**
+>
+> A model fitted on 3,587 eSkip-Finder measurements (717 oligomers, 32 exons),
+> held out *by exon*, with per-source offsets fitted in training and zeroed at
+> prediction, gives **negative R² on held-out exons for every feature set** —
+> predicting an unseen exon's absolute Skip[%] is worse than predicting the
+> global mean. That is the source confound, not a tuning failure. Within-exon
+> ranking does transfer: within-panel Spearman **+0.331** on held-out exons with
+> source, exon, concentration, delivery and chemistry held fixed (bare
+> accessibility measured +0.003 on the same comparison). **[S, this project's
+> eSkip-Finder analysis; see its PR]**
+>
+> So the model can say which *window within* exon 35 is the best bet, and cannot
+> say whether exon 35 is an easier target than exon 34. **Which exon to target is
+> therefore a decision for prevalence, domain biology and design slack — never
+> for predicted skipping efficiency.** The model's job starts after the exon is
+> chosen.
+
+Exon 35 is the pick, on two axes that are cross-exon valid and agree:
+
+1. **Prevalence** — 2.8% vs 2.4% (exon 23) and 2.2% (exon 34) of small lesions.
+   **[S]**
+2. **Design slack** — pass rate 88% / 959 passing candidates, against 72% / 903
+   for exon 23 and 89% / 931 for exon 34. **[C]** See §7b; this measure is
+   cross-exon valid precisely because it does not use the score.
+
+Exon 34 is a legitimate co-lead on design slack and only loses on prevalence. If
+a programme wanted two shots on goal from the platform, 35 and 34 are the pair.
+
+The handoff to the model is therefore narrower than first stated: it picks the
+**lead oligomer within** exon 35, not the exon.
 
 Note that all three sit inside the 20-exon in-frame R7–R18 platform of §7b. The
 proof of principle and the platform are the same programme: exon 35 is simply the

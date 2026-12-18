@@ -1,0 +1,327 @@
+# DMD exon skipping: what we found
+
+A topline synthesis across four workstreams, 18 December 2026.
+
+Tags: **[S]** sourced from literature or patents · **[C]** computed in this
+repository · **[E]** estimate with stated assumptions.
+
+**The honest state of things: we have a shortlist worth testing, not a
+predictor worth trusting.** Every negative result below is kept intact,
+because most of them cost us a feature we expected to work.
+
+---
+
+## The five findings that should change your mind
+
+### 1. Reported skipping efficiency depends more on who filed the patent than on the sequence [S]
+
+Golodirsen appears 54 times in the eSkip-Finder database and is reported
+anywhere from **0.1% to 90.5%** skipping. High in Sarepta's own 2014 filing
+where it is the subject (60–90%), low in Sarepta's later filings where it is
+the comparator (1–26%), and 0.2% in BioMarin's. Viltolarsen shows the mirror
+image. Each applicant shows its own molecule favourably and its rival's under
+the house assay.
+
+This is not noise around a true value. It is a systematic per-source offset
+larger than any sequence feature we measured. Any analysis that pools absolute
+percentages across sources is mostly measuring patent authorship. Everything
+downstream in this repo blocks on `(source, exon, chemistry, length)` and
+correlates within blocks for this reason.
+
+The practical consequence: **published skipping percentages are not
+comparable across papers or patents, and should not be used to rank molecules
+from different filings against each other.**
+
+### 2. Thermodynamic accessibility does not predict skipping [C]
+
+This was the expected core of the pipeline, and it is worth nothing.
+
+| What was tested | Against | Result |
+|---|---|---|
+| OligoWalk `break_target` | "was it patented", 8,570 windows | 31st percentile (**worse than random**) |
+| OligoWalk `break_target` | measured skipping, 565 measurements / 58 groups | **rho +0.000** |
+| ViennaRNA opening energy | measured skipping, 3,754 measurements / 118 blocks | **rho +0.003** |
+| ViennaRNA opening energy | fitted model, held-out exons, 31 features | **+0.019, 8th of 31** |
+
+Four independent measurements across three tools, three datasets and three
+teams, including one fitted model with held-out exons. The same answer every
+time: zero. It is not that accessibility is weak — it is flat.
+
+A first pass using "was this sequence patented?" as the label had already
+shown known-good ASOs sitting at the *31st* percentile of openability, worse
+than random. Re-testing against real measured percentages confirmed the
+negative rather than dissolving it.
+
+What looked like a thermodynamic signal was base composition. OligoWalk's
+duplex term correlates with GC content at **-0.993** [S]; our independent
+ViennaRNA duplex term at **-0.992** [C]. OligoWalk's headline score (+0.266)
+does not beat plain GC content (+0.270) while costing about a minute of
+compute per exon.
+
+**Recommendation: drop RNA folding from the scoring path.** Done — scoring
+runs without it, and the cost falls from minutes to under a second per exon.
+
+A correction worth preserving: an earlier framing called the duplex signal
+"GC content in disguise", implying it was empty. The first half is right and
+the second is wrong. GC genuinely predicts skipping (rho +0.258 across 2,459
+length-matched measurements). GC is one of the better cheap features we have,
+not a confound to strip out. It is the *folding computation* that adds
+nothing on top of it.
+
+### 3. Oligo length is a floor, not an optimum, and only for PMO [S/C]
+
+Within matched conditions, PMO skipping rises about **+0.77 percentage points
+per nucleotide**, with efficiency collapsing below roughly 20 nt. For 2'-OMe
+the length effect is **zero**.
+
+This contradicts both published design rules from the same lab. It also means
+length is chemistry-specific: a single pooled length term adds noise to half
+the data.
+
+It bites on method too. Our first genome-wide run ranked a pooled set of
+20/25/30-mers on raw summed features and returned 30-mers in **all** of the
+top 30 slots, dropping golodirsen from 2nd to 65th, because both features
+scale with length. Scoring now ranks within length groups, so it answers
+"which site?" and leaves "how long?" as a separate decision — for PMO, longer,
+subject to manufacturing.
+
+### 4. Position within the exon predicts skipping [C]
+
+ASOs nearer the **acceptor** (exon 5' end) work better: rho **-0.251** across
+225 matched groups and 2,762 measurements, with the opposite sign in only 32%
+of groups. Median skipping by position quintile falls monotonically:
+
+**17.3% → 13.7% → 8.1% → 6.0% → 1.2%**
+
+A fourteen-fold gradient across the exon.
+
+Crossing an exon–intron boundary is exactly neutral (rho +0.000), so intronic
+windows should be **allowed but not rewarded**. They must be allowed:
+casimersen binds across the intron 44 acceptor junction and an exon-only scan
+cannot propose it at all.
+
+Caveat to carry: the field targets acceptor regions by convention, and 2,603
+of 3,747 measurements sit in the first 40% of their exon. Part of this may be
+search effort rather than biology. The within-group design and the monotonic
+gradient argue against that being all of it.
+
+### 4b. Ranking transfers; calibration does not [C]
+
+A fitted model on the eSkip-Finder measurements returns **negative R² on
+absolute Skip[%] for every feature set tried**, on held-out exons. The source
+confound is large enough that no absolute scale exists to predict.
+
+Within-panel rank correlation, by contrast, does transfer: +0.271 for an
+eSkip-Finder reimplementation alone, rising to **+0.331** once ESE features
+are added, with `ese_sum` ranking second of 31 features by permutation
+importance behind only distance-from-donor.
+
+The operational rule: **a score here is ordinal and must never be quoted as a
+predicted percentage.** "This site ranks 3rd of 215 in exon 45" is supported.
+"This site will give 40% skipping" is not, and no amount of further modelling
+on this data will make it so.
+
+Out-of-sample sanity check: with all 322 of exon 55's measurements held out of
+training, the top candidate at each of five lengths lands on the site where
+all six best-measured published oligomers start [C].
+
+### 5. The clinical ordering is not the obvious one [C/S/E]
+
+The strategy that falls out of the frame map is **not** the umbrella trials we
+started from.
+
+| Programme | Share of all DMD | US patients [E] | ASOs needed |
+|---|---|---|---|
+| **In-frame rod platform** (20 exons, 24–47) | **5.37%** | 430–640 | 1 per patient |
+| **Duplications** (exons 2, 6&7, 8) | **4.77%** | 380–570 | 1 per patient |
+| Umbrella 17–22 | 2.6% | — | 2 per patient |
+| Umbrella 54–59 | 1.9% | — | 2 per patient |
+| Run 65–70 | largest | — | deferred |
+
+All 40 in-frame exons together are 36.3% of small lesions, about **9.8% of all
+DMD** [C/S] — the same order as the entire exon 51 franchise, reachable one
+ASO at a time. The 20 that sit in R7–R18 (exons 24–47), the stretch often
+asymptomatic when deleted [S], beat either umbrella on patient numbers while
+needing one ASO rather than two and avoiding the combination-approval burden
+entirely. The catch is that it is 20 products under a master protocol rather
+than one trial — a platform, not an umbrella.
+
+**Duplications deserve more attention than they get.** The mechanism is the
+easiest in the gene: skip one copy and you get *full-length wild-type*
+dystrophin, with no truncation and no domain argument. It is already proven in
+humans with already-approved drugs — casimersen and golodirsen in 3 patients
+with exon 45/53 duplications over 48 weeks took dystrophin from 0.94% to 5.1%
+of normal and positive fibres from 14% to 50% [S, Nicolau 2024,
+doi:10.3233/JND-230107] — higher than these same PMOs reach in deletion
+patients, which is what the mechanism predicts.
+
+The risk moves rather than vanishes: an ASO cannot tell the two copies apart
+and may skip both, which is frame-disrupting. An exon 44 duplication did
+exactly that and needed exon 43 co-skipped; exon 45 did not; a 52–62
+multi-exon duplication failed outright [S, Aartsma-Rus 2007]. **Our pipeline
+cannot predict this** — it ranks binding sites, not splicing stoichiometry.
+
+Exon 2 is already taken (scAAV9.U7.ACCA, Nationwide Children's, Phase 1/2) [S];
+exons 6&7 and 8 appear unclaimed, but that is a literature search, not a
+freedom-to-operate opinion [E].
+
+**Proof of principle: exon 35**, the largest member of the in-frame platform,
+with exons 23 and 34 near-equivalent.
+
+**Corrections to the earlier arithmetic [E]:** rare exons are 0.05–1.8% of
+DMD, not >2%. The 450-patient figure implies a 15,000 US denominator; at a
+more defensible 8,000–12,000 it is 240–360. Sarepta's PMO franchise (~$1.0B/yr
+across ~28% of DMD) implies roughly **$105M** for a 3% target, not $150–300M.
+Exon 8 has zero small-lesion applicability [S] and belongs in the duplication
+programme, not the deletion one.
+
+---
+
+## What predicts skipping, and how much
+
+All measured the same way: Spearman rho against real measured skipping
+percentages, within groups matched on source, chemistry, exon and length.
+
+| Feature | rho | Cost |
+|---|---|---|
+| GC content | 0.223–0.258 | free |
+| Oligo length (PMO only; 0 for 2'-OMe) | 0.258 | free |
+| Position from acceptor | 0.178–0.251 | free |
+| ESE content (ESRseq hexamers) | 0.254 | free |
+| ESE given GC (partial) | 0.177–0.348 | free |
+| **Combined rank sum (ESE + binding + position)** | **0.287** | seconds |
+| Fitted model, held-out exons, with ESE | **0.331** | minutes to train |
+| RNA folding accessibility | **0.000–0.019** | ~1 min/exon |
+| Pangolin splice-site probability | **-0.005** | ~2 s/exon |
+
+**Where you bind beats what you bind.** In the fitted model, distance from the
+donor and from the acceptor rank first and fifth of 31 features. The
+thermodynamics of the duplex matter less than the position of the site.
+
+The honest framing is **two semi-independent axes plus one chemistry-specific
+term**, not four comparable features:
+
+- **Content** — GC and ESE, overlapping. The ESRseq table carries real GC
+  loading: corr(hexamer GC, ESRseq) = +0.47, and enhancer hexamers average
+  0.609 GC against 0.422 for silencers. But ESE is not GC renamed. Controlling
+  for GC, ESE falls only from +0.385 to +0.348; controlling for ESE, GC falls
+  further, from +0.344 to +0.250. The asymmetry suggests part of GC's value
+  runs *through* ESE content, which fits SR proteins binding purine- and
+  GC-rich enhancers.
+- **Position** — largely independent of content (GC vs position +0.200).
+- **Length** — PMO only, zero for 2'-OMe.
+- **Accessibility** — nothing.
+
+A caution on combining them: equal-weight rank sums are not automatically
+better. Adding length or ESE to a GC+position sum makes it slightly *worse*
+(+0.401 and +0.400 against +0.436), almost certainly because equal weighting
+pools chemistries for a chemistry-specific term and double-counts what GC
+already carries. Our combined score does gain from each term it includes
+(0.254 → 0.267 → 0.287), but a fitted, chemistry-aware model should beat any
+hand-weighted sum.
+
+### Pangolin: a worked example of overfitting to n=4
+
+Splice-site probability looked valuable on the four-approved-drug benchmark.
+It moved casimersen from the 7.4th percentile to the 1.4th by correctly
+identifying it as acceptor-spanning, and lifted the mean from 20.6% to 16.6%.
+
+Against 3,754 real measurements it scores **-0.005**.
+
+Four labels was never enough to choose a feature on, and this is what that
+looks like in practice. It is also why nothing in the scoring function is
+fitted: with the labels we had, any weighting would have been overfitting in
+the open.
+
+---
+
+## What exists now
+
+**No installable, open-source, exon-skipping-specific predictor exists** [S].
+eSkip-Finder (Yokota lab, NAR 2021) is web-only with no released source, no
+licence and a model last updated in 2020. Its successor eSkip2 (HyenaDNA-based,
+bioRxiv May 2026) has a data repository holding only a README and one example.
+That absence is why this repository builds its own pipeline from open parts
+rather than cloning one.
+
+The components that earned their place: **ViennaRNA** (features, though not
+the scoring ones), **ESRseq hexamer scores** (Ke et al. 2011, vendored with
+provenance), and the **DMD RefSeq references**. The components that did not:
+**OligoWalk / RNAstructure folding**, **Pangolin**, and **SpliceAI** (archived
+April 2026, non-commercial licence).
+
+**The evidence base is now real.** 9,063 rows exported from eSkip-Finder,
+cleaned to **5,021 usable measurements over 1,269 oligomers and 77 exons**,
+with chemistry, concentration, cell line and source per row. That replaced a
+four-drug benchmark, and the replacement overturned two conclusions the four
+drugs supported.
+
+Independent corroboration worth noting: two pipelines built from different
+references and different folding engines produced the same drug ordering
+(golodirsen and viltolarsen strong, casimersen strong, eteplirsen weak) and
+the same accessibility null. Those are separate measurements, not one repeated.
+
+---
+
+## Two methodological traps worth naming
+
+Both cost us real work, and both are easy to walk into again.
+
+**Equal weighting is not free.** Adding a feature to a rank sum can make it
+worse. GC + position scores +0.436; adding length drops it to +0.401 and
+adding ESE to +0.400. Neither feature is worthless — length acts only on PMO
+and is zero for 2'-OMe, so pooling chemistries adds noise to half the rows,
+and ESE double-counts part of what GC carries. A fitted, chemistry-aware model
+should beat any hand-weighted sum, and does.
+
+**Cross-exon claims move when the model moves.** Any statement comparing one
+exon to another that is built on the score will change when the scoring
+changes. Statements built on the design *filter* will not: when folding and
+splice terms were dropped from scoring, passing-candidate counts came back
+identical for all 21 exons checked. Prefer filter-based claims for anything
+strategic. Which exon to target is decided by prevalence, domain biology and
+design slack — never by predicted efficiency, which is not comparable across
+exons.
+
+## Pipeline status
+
+All 79 exons are scored and ranked (`data/predictions/`), about 80 seconds end
+to end. All four approved drugs are located by reverse complement alone and
+reproduce their published coordinate names exactly — eteplirsen
+`H51A(+66+95)`, viltolarsen `H53A(+36+56)`, golodirsen `H53A(+36+60)`,
+casimersen `H45A(-3+19)` — which validates the exon spans, orientation,
+sense/antisense convention and exon-relative numbering in one go.
+
+Casimersen ranks 1st of 215 in exon 45 and golodirsen 14th of 1,003 in exon
+53. **Eteplirsen ranks near the 60th percentile under every scheme tried**,
+and that is probably correct rather than a failure: eteplirsen is the weakest
+of the four clinically, with dystrophin restoration around 1% of normal and a
+contested accelerated approval, and published exon 51 panels contain sequences
+that beat it in vitro.
+
+### What the pipeline cannot do
+
+- Rank one exon against another. Scores are within-exon only.
+- Predict duplication stoichiometry (whether both copies get skipped).
+- Account for chemistry beyond ranking within it. There are no
+  nearest-neighbour parameters for PMO, the chemistry of all four approved
+  drugs.
+- Predict anything about delivery, which is the actual bottleneck in the clinic.
+
+---
+
+## What to do next
+
+1. **Finish the fitted model** (+0.331 and rising), with per-source offsets
+   and chemistry-specific length terms, held out **by exon** — overlapping
+   windows walking one exon make an ASO-level split leak badly. Report ranks,
+   never percentages.
+2. **Weight candidate generation toward the acceptor.** The 3' half of an exon
+   returns roughly a seventh as much skipping.
+3. **Test the shortlist.** The ranking is a hypothesis generator at rho ≈ 0.29.
+   Twenty candidates per exon is a wet-lab panel, not a decision.
+4. **Chase the eSkip2 dataset and weights** from the authors rather than
+   waiting for publication.
+5. **Price the duplication programme properly.** It is the strongest
+   mechanism, has human proof with approved drugs, and two of its three exons
+   appear unclaimed.
