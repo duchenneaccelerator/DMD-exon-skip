@@ -7,6 +7,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+fold = ["ViennaRNA>=2.6"]
 
 [build-system]
 requires = ["setuptools>=68"]
