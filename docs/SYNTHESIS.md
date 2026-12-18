@@ -123,7 +123,11 @@ on this data will make it so.
 
 Out-of-sample sanity check: with all 322 of exon 55's measurements held out of
 training, the top candidate at each of five lengths lands on the site where
-all six best-measured published oligomers start [C].
+all six best-measured published oligomers start [C]. Read that as evidence the
+ranking transfers to an unseen exon, **not** that we would have found the site
+before the field did — the feature set was built knowing which features
+eSkip-Finder's own selection chose, and that selection was informed by the
+same literature.
 
 ### 5. The clinical ordering is not the obvious one [C/S/E]
 
@@ -166,7 +170,24 @@ exons 6&7 and 8 appear unclaimed, but that is a literature search, not a
 freedom-to-operate opinion [E].
 
 **Proof of principle: exon 35**, the largest member of the in-frame platform,
-with exons 23 and 34 near-equivalent.
+with exon 34 a genuine co-lead and exon 23 third on design slack. Pass rate —
+an absolute sequence filter, and so cross-exon valid in a way the scores are
+not — runs 34 at 89%, 35 at 88%, 23 at 72% with junction windows, and
+99/94/89% exonic-only. Same ordering under both scopes.
+
+**Lead sequences to test first** [C], both out-of-sample, verified against
+this repo's own reference:
+
+| exon | site | sequence 5'->3' |
+|---|---|---|
+| 35 | `H35A(+81+100)` | `CCAACGTCTCCTTCTTGCCC` |
+| 35 | `H35A(+21+45)` | `ACTCTTCAGGTGCACCTTCTGTTTC` |
+| 34 | `H34A(+14+33)` | see `docs/exon-prioritization.md` |
+| 34 | `H34A(+43+64)` | see `docs/exon-prioritization.md` |
+
+Two sites roughly 60 nt apart in the same exon is the operationally useful
+form of design slack: an independent fallback, not a shifted window on the
+same site.
 
 **Corrections to the earlier arithmetic [E]:** rare exons are 0.05–1.8% of
 DMD, not >2%. The 450-patient figure implies a 15,000 US denominator; at a
