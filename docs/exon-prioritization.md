@@ -534,6 +534,15 @@ G-quadruplex, homopolymer run, self-structure), so pass **rate** is comparable.
 
 Median pass rate 77%, range 46–96%.
 
+**These counts are scoring-independent, and that has been verified rather than
+assumed.** The scoring function changed underneath this analysis — the folding
+and splice terms were dropped when scoring was revalidated against the
+eSkip-Finder measurements. Re-running all 21 exons under the new scorer returns
+**identical pass counts for every one**. **[C]** That is the expected result,
+since `passes` reads only the oligo's own sequence and self-structure, and it is
+the concrete reason this measure survives changes to the model when a
+score-derived measure would not.
+
 **This also bears on the exon 35 / 23 / 34 tie-break.** I had flagged that exon
 23 would win a naive best-window comparison simply by being longer (213 nt vs 180
 and 171, so ~29% more draws). It does generate the most raw candidates — and then
