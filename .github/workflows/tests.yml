@@ -1,0 +1,64 @@
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,fold,model]"
+
+      # The 2.2 Mb RefSeqGene record is gitignored and rebuilt from NCBI.
+      # Cached so the normal run makes no network call at all.
+      - name: Cache the genomic reference
+        id: refcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/reference/dmd_genomic.fa
+            data/reference/dmd_exon_spans.tsv
+          key: dmd-reference-NG_012232.1-${{ hashFiles('scripts/build_sequences.py') }}
+
+      - name: Build the genomic reference
+        if: steps.refcache.outputs.cache-hit != 'true'
+        # NCBI being unreachable must not read as a code failure. The tests that
+        # need the sequence skip themselves when it is absent, and the guard
+        # step below turns that skip into a failure on the default branch only.
+        continue-on-error: true
+        run: python scripts/build_sequences.py
+
+      - name: Tests
+        # -rs lists every skip, because a silent skip is how a test suite stops
+        # testing anything without anyone noticing.
+        run: python -m pytest -q -rs
+
+      - name: Require the sequence tests to have run
+        # On main, a skipped sequence suite means the reference never built, and
+        # that is worth a red tick even though the code itself is fine.
+        if: github.ref == 'refs/heads/main'
+        run: |
+          test -s data/reference/dmd_genomic.fa || {
+            echo "::error::genomic reference missing, so the sequence, candidate and script tests did not run"
+            exit 1
+          }
