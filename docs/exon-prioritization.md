@@ -713,6 +713,64 @@ a programme wanted two shots on goal from the platform, 35 and 34 are the pair.
 The handoff to the model is therefore narrower than first stated: it picks the
 **lead oligomer within** exon 35, not the exon.
 
+### The leads
+
+That handoff has now been made. Exons 55, 35 and 34 were held out of the model's
+training, so these rankings are out-of-sample. Full tables in
+`/mnt/project-files/sequences/eskip/exon-leads.md`. **[S, this project's
+eSkip-Finder analysis]**
+
+**Exon 35 — two distinct hot sites, ~60 nt apart:**
+
+| site | nt | ASO 5'→3' |
+|---|---|---|
+| `H35A(+81+100)` | 20 | `CCAACGTCTCCTTCTTGCCC` |
+| `H35A(+21+45)` | 25 | `ACTCTTCAGGTGCACCTTCTGTTTC` |
+
+**Exon 34 — also two sites:**
+
+| site | nt | ASO 5'→3' |
+|---|---|---|
+| `H34A(+14+33)` | 20 | `GCATTTCTCCAACTGTTGCT` |
+| `H34A(+43+64)` | 22 | `TTTCCTTTCGCATCTTACGGGA` |
+
+Two separated sites per exon is design slack in the operational sense: if the
+lead fails on an off-target, immunogenicity or manufacturing axis, there is an
+independent site to fall back to rather than a shifted window on the same one.
+
+**Caveat, from the analysis that produced them, and it should travel with the
+numbers.** The exon 55 validation — removing the exon and all 322 of its
+measurements from training, then ranking its 837 windows blind, and recovering
+the region containing the best-measured oligomer — is a **consistency check, not
+a prospective prediction**. The feature set was built knowing which features
+eSkip-Finder's own selection chose, and that selection was informed by the same
+literature. It shows the ranking transfers to an unseen exon. It does not show we
+would have found the site before the field did. **[S]**
+
+### Reproducing the design-slack numbers
+
+Two settings change the counts, so they are stated rather than left implicit.
+The §7b table used the `rank_all_exons.py` defaults: lengths 20/21/22/25/30,
+`--region all`, `--intron-reach 30`, i.e. **including windows that cross the
+splice junctions**. That is deliberate — casimersen crosses the intron 44
+acceptor junction, so junction-spanning windows are not hypothetical.
+
+Exonic-only counts are higher, because junction windows run into AT-rich
+intronic sequence and fail the GC filter more often. **The ordering is unchanged
+either way, which is the point that matters:** **[C]**
+
+| exon | pass rate, exonic only | pass rate, with junctions |
+|---|---|---|
+| 34 | 99% | 89% |
+| 35 | 94% | 88% |
+| 23 | 89% | 72% |
+
+**A trap for anyone calling the library directly:** `candidates.DEFAULT_LENGTHS`
+is `(25,)`, a single length. Code that relies on the default silently produces
+25-mer-only results. The `rank_all_exons.py` CLI default is the full
+20/21/22/25/30 and is unaffected; every number in this document came through the
+CLI. **[C]**
+
 Note that all three sit inside the 20-exon in-frame R7–R18 platform of §7b. The
 proof of principle and the platform are the same programme: exon 35 is simply the
 largest member of it. The other 17 members (24, 25, 26, 27, 28, 29, 30, 31, 32,
