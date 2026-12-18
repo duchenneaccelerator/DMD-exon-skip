@@ -34,8 +34,10 @@ Early. Working today:
   self-structure and homodimer energies.
 - `dmdskip.features.regulatory` — ESE/ESS content from ESRseq hexamer scores
   (Ke et al. 2011), vendored locally with provenance in `data/esr/README.md`.
+- `dmdskip.score` — combined ranking with manufacturability filters.
+- `scripts/rank_all_exons.py` — ranked predictions for all 79 exons.
 
-Not built yet: splice-site strength (Pangolin), scoring, model.
+Not built yet: splice-site strength (Pangolin), a fitted model.
 
 ## Quick start
 
@@ -106,6 +108,32 @@ So: **treat the four approved drugs as four weak labels, not as ground
 truth.** A real benchmark needs ASOs with measured percent-skipping across
 many exons. Combined scores above are unweighted rank sums on purpose; with
 n=4 anything fitted would be overfitting in the open.
+
+## Ranked predictions for every exon
+
+```bash
+python scripts/rank_all_exons.py --top 20
+```
+
+Takes about 80 seconds for all 79 exons and writes
+`data/predictions/ranked_candidates.tsv` (top candidates per exon, with every
+feature) and `data/predictions/exon_summary.tsv` (one row per exon).
+
+The score is a **percentile rank sum**: each candidate's accessibility rank
+plus its ESE rank, both computed within its own exon *and its own ASO length*.
+Lower is better, bounded 0 to 2.
+
+Ranking within length is not cosmetic. Both features scale with oligo length,
+so a pooled ranking of 20/25/30-mers returns 30-mers in all of the top 30
+slots and drops golodirsen from 2nd to 65th. `tests/test_score.py` has
+regression tests for this.
+
+Candidates that trip a design filter — GC outside 30-70%, a G-quadruplex
+motif, a homopolymer run over 4, or self-structure below -8 kcal/mol — are
+**kept and marked**, not dropped. A flag is a reason to look twice, not proof
+a sequence cannot work. Homodimer energy is reported but deliberately not
+filtered on: golodirsen homodimerises at -17.4 kcal/mol and is an approved
+drug, so a dimer cutoff would reject something known to work.
 
 ## Design notes
 
