@@ -99,7 +99,9 @@ class TestLengthBias:
 
     def test_single_length_ordering_is_unaffected(self, genome):
         """The fix must not disturb the already-benchmarked single-length case."""
-        scored = score_exon(genome, 53, lengths=(25,), region="all")
+        scored = score_exon(
+            genome, 53, lengths=(25,), region="all", use_splice_site=False
+        )
         assert scored == sorted(scored, key=lambda s: (s.score, s.candidate.offset))
         assert scored[0].score == pytest.approx(0.0, abs=0.3)
 
@@ -110,8 +112,10 @@ class TestScoreExon:
         assert scores == sorted(scores)
 
     def test_scores_are_bounded(self, mixed_lengths):
+        """Each rank term is a percentile in [0, 1], so the sum is bounded."""
+        terms = 3 if mixed_lengths[0].rank_splice is not None else 2
         for candidate in mixed_lengths:
-            assert 0.0 <= candidate.score <= 2.0
+            assert 0.0 <= candidate.score <= terms
 
     def test_filtered_candidates_are_retained_not_dropped(self, mixed_lengths):
         """Flagged candidates stay visible, marked, rather than disappearing."""

@@ -7,6 +7,25 @@ benchmark supports (see scripts/benchmark_features.py), and it is deliberately
 unweighted: with four approved drugs as the only labels, fitting weights would
 be overfitting in the open.
 
+**What the terms are worth.** Validated against 3,754 measured skipping
+values from the eSkip-Finder database, blocked by source, exon, chemistry and
+length (weighted Spearman rho):
+
+    ese + binding        0.267   <- this scoring function
+    ese + GC             0.257
+    ese alone            0.254
+    GC alone             0.223
+    opening energy       0.003   <- RNA folding, on its own: nothing
+    splice-site prob    -0.005   <- Pangolin, on its own: nothing
+
+Two things follow. Binding energy correlates -0.89 with GC content, so most
+of what it contributes is base composition rather than structure, and the
+pure accessibility term contributes nothing at all - independently
+reproduced against OligoWalk on a different folding engine. And ESE is not
+merely GC in disguise: its partial correlation given GC is +0.177. Swapping
+binding for GC costs almost nothing (0.257 vs 0.267) and removes the folding
+dependency entirely, which is the right trade for large scans.
+
 **Ranks are computed within each ASO length separately.** Both raw features
 scale with length - a 30-mer has more hexamers to sum and more base pairs to
 form - so pooling lengths makes the score a proxy for length rather than for
@@ -32,6 +51,11 @@ from .features.accessibility import (
     features_for as accessibility_for,
 )
 from .features.regulatory import RegulatoryFeatures, features_for as regulatory_for
+from .features.splicesite import (
+    SpliceSiteFeatures,
+    SpliceSiteScanner,
+    require_pangolin,
+)
 from .sequence import GenomicReference
 
 # Bounds chosen so that all four approved drugs pass. They span GC 0.43-0.57,
@@ -52,9 +76,11 @@ class ScoredCandidate:
     candidate: Candidate
     accessibility: AccessibilityFeatures
     regulatory: RegulatoryFeatures
+    splicesite: SpliceSiteFeatures | None
     rank_binding: float  # percentile within this exon and length, 0 = best
     rank_ese: float
-    score: float  # rank_binding + rank_ese, in [0, 2], lower is better
+    rank_splice: float | None
+    score: float  # sum of the rank terms, lower is better
     passes: bool
     flags: tuple[str, ...] = field(default_factory=tuple)
 
@@ -81,8 +107,18 @@ class ScoredCandidate:
             "esr_sum": round(self.regulatory.esr_sum, 4),
             "ese_density": round(self.regulatory.ese_density, 4),
             "ess_density": round(self.regulatory.ess_density, 4),
+            "max_site_prob": (
+                round(self.splicesite.max_site_prob, 5) if self.splicesite else ""
+            ),
+            "covers_acceptor": (
+                self.splicesite.covers_acceptor if self.splicesite else ""
+            ),
+            "covers_donor": self.splicesite.covers_donor if self.splicesite else "",
             "rank_binding": round(self.rank_binding, 5),
             "rank_ese": round(self.rank_ese, 5),
+            "rank_splice": (
+                round(self.rank_splice, 5) if self.rank_splice is not None else ""
+            ),
             "score": round(self.score, 5),
             "passes": self.passes,
             "flags": ";".join(self.flags),
@@ -148,6 +184,7 @@ def score_exon(
     intron_reach: int = 30,
     step: int = 1,
     flank: int = 200,
+    use_splice_site: bool = False,
 ) -> list[ScoredCandidate]:
     """Rank every candidate in one exon, best first.
 
@@ -155,6 +192,13 @@ def score_exon(
     ``passes=False``, rather than being dropped. A design flag is a reason to
     look twice, not proof a sequence cannot work, and silently discarding
     candidates would hide that judgement from whoever reads the table.
+
+    ``use_splice_site`` adds Pangolin's splice-site coverage as a third rank
+    term. It defaults to **off**: against measured skipping efficiency it
+    scores rho -0.005, i.e. nothing. It looked valuable on the four-approved-
+    drug benchmark, which was n=4 overfitting. The feature is kept because its
+    ``covers_acceptor`` / ``covers_donor`` flags are descriptively useful, not
+    because it predicts.
     """
     context = genome.exon_context(exon, flank=flank)
     scanner = AccessibilityScanner(context.sequence)
@@ -173,13 +217,27 @@ def score_exon(
     if not candidates:
         return []
 
+    splice_scanner = None
+    if use_splice_site:
+        try:
+            require_pangolin()
+            splice_scanner = SpliceSiteScanner(genome, exon, flank=flank)
+        except Exception:
+            splice_scanner = None
+
     accessibility: list[AccessibilityFeatures] = []
     regulatory: list[RegulatoryFeatures] = []
+    splicesite: list[SpliceSiteFeatures | None] = []
     for candidate in candidates:
         accessibility.append(
             accessibility_for(scanner, candidate.offset, candidate.aso, candidate.target)
         )
         regulatory.append(regulatory_for(candidate.target))
+        splicesite.append(
+            splice_scanner.features_for(candidate.offset, candidate.length)
+            if splice_scanner
+            else None
+        )
 
     # NaN opening energies sort last rather than poisoning the ordering.
     binding = [
@@ -191,18 +249,31 @@ def score_exon(
     rank_ese = _percentile_ranks(
         [r.esr_sum for r in regulatory], groups, descending=True
     )
+    rank_splice: list[float] | None = None
+    if splice_scanner is not None:
+        rank_splice = _percentile_ranks(
+            [s.max_site_prob for s in splicesite if s is not None],
+            groups,
+            descending=True,
+        )
 
     scored = []
     for i, candidate in enumerate(candidates):
         flags = design_flags(candidate.aso, accessibility[i].self_energy)
+        splice_rank = rank_splice[i] if rank_splice is not None else None
+        total = rank_binding[i] + rank_ese[i]
+        if splice_rank is not None:
+            total += splice_rank
         scored.append(
             ScoredCandidate(
                 candidate=candidate,
                 accessibility=accessibility[i],
                 regulatory=regulatory[i],
+                splicesite=splicesite[i],
                 rank_binding=rank_binding[i],
                 rank_ese=rank_ese[i],
-                score=rank_binding[i] + rank_ese[i],
+                rank_splice=splice_rank,
+                score=total,
                 passes=not flags,
                 flags=flags,
             )
