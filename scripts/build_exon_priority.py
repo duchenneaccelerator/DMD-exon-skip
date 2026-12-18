@@ -46,6 +46,7 @@ EXONS = ROOT / "data" / "reference" / "dmd_exons.tsv"
 PREVALENCE = ROOT / "data" / "prevalence" / "umd_dmd_2024_table1.tsv"
 SUMMARY = ROOT / "data" / "predictions" / "exon_summary.tsv"
 ESKIP = ROOT / "data" / "eskip" / "exon_measurement_counts.tsv"
+LEAD_RANKS = ROOT / "data" / "predictions" / "documented_lead_ranks.tsv"
 OUT_TSV = ROOT / "data" / "predictions" / "exon_priority.tsv"
 OUT_JSON = ROOT / "data" / "predictions" / "exon_priority.json"
 
@@ -216,6 +217,7 @@ COLUMN_PROVENANCE: dict[str, str] = {
     "heuristic_best_aso": "C",
     "heuristic_best_score_within_exon": "C",
     "documented_lead": "C",
+    "documented_lead_heuristic_rank": "C",
     "eskip_measurements": "S",
     "eskip_oligomers": "S",
     "eskip_max_skip_pct": "S",
@@ -250,6 +252,13 @@ def build() -> list[dict[str, object]]:
     }
     summary = {int(r["exon"]): r for r in read_tsv(SUMMARY)}
     eskip = {int(r["exon"]): r for r in read_tsv(ESKIP)}
+    lead_rank = {}
+    if LEAD_RANKS.exists():
+        for r in read_tsv(LEAD_RANKS):
+            if r["heuristic_rank"]:
+                lead_rank[int(r["exon"])] = f'{r["heuristic_rank"]} of {r["of_passing_candidates"]}'
+
+
 
     rows: list[dict[str, object]] = []
     for exon in range(1, N_EXONS + 1):
@@ -294,6 +303,7 @@ def build() -> list[dict[str, object]]:
             "heuristic_best_aso": summ.get("best_aso", ""),
             "heuristic_best_score_within_exon": round(float(summ["best_score"]), 4) if summ.get("best_score") else "",
             "documented_lead": DOCUMENTED_LEADS.get(exon, ""),
+            "documented_lead_heuristic_rank": lead_rank.get(exon, ""),
             "eskip_measurements": measurements,
             "eskip_oligomers": int(esk.get("oligomers") or 0),
             "eskip_max_skip_pct": esk.get("max_reported_skip_pct") or "",

@@ -49,6 +49,7 @@ Provenance tags follow the project rule — **[S]** sourced, **[C]** computed,
 | `candidates`, `passing`, `pass_rate` | C | from `rank_all_exons.py` under its CLI defaults (`--region all --intron-reach 30`, lengths 20/21/22/25/30), so junction-spanning windows are included |
 | `heuristic_best_name`, `heuristic_best_aso`, `heuristic_best_score_within_exon` | C | top candidate under the rank-sum heuristic in `src/dmdskip/score.py` |
 | `documented_lead` | C | lead recorded in `SYNTHESIS.md`, from the model **fitted on the eSkip-Finder measurements**. See below |
+| `documented_lead_heuristic_rank` | C | where that lead lands under this repository's heuristic, measured by `scripts/locate_documented_leads.py` |
 | `eskip_measurements`, `eskip_oligomers`, `eskip_max_skip_pct` | S | derived counts from the eSkip-Finder export; the raw table is not in this repository |
 | `support` | E | banding of `eskip_measurements`: none / very thin (<10) / thin (<50) / moderate (<150) / strong |
 | `tier` | E | where the exon falls under the current strategy |
@@ -66,6 +67,41 @@ where the lead sequences in `SYNTHESIS.md` came from.
 carried so the disagreement is visible, rather than resolved by whichever file
 somebody read last. **Where they differ, the documented lead is the one to
 synthesise.**
+
+This is not a tie-break between near-neighbours. Measured by
+`scripts/locate_documented_leads.py`, which scores every window in those exons
+under the heuristic:
+
+| exon | documented lead | rank under the heuristic |
+|---|---|---|
+| 35 | `H35A(+93+112)` | 295 of 959 passing candidates |
+| 34 | `H34A(+37+56)` | 342 of 931 |
+| 55 | `H55A(-1+20)` | 72 of 1,010 |
+
+All three pass the design filter; none is anywhere near the heuristic's top 25.
+The two rankers are not variations on one ordering, and a table showing only
+the heuristic's single best candidate would have hidden that completely.
+`tests/test_exon_priority.py` asserts the leads are absent from the shortlist,
+so a scoring change that moves one into it fails the suite rather than quietly
+making the paragraph above untrue.
+
+## Every exon, and 25 candidates each
+
+`data/predictions/ranked_candidates.tsv` carries the top **25** candidate
+windows for **every one of the 79 exons** — 1,975 rows, with no exon dropped
+and no exon short. Tests assert both: that the exon numbers are exactly 1 to 79,
+and that each one has ranks 1 to 25 with no gaps. Candidates come from lengths
+20, 21, 22, 25 and 30 nt, and include windows that cross a splice junction,
+because casimersen crosses the intron 44 acceptor.
+
+Within an exon, a **lower score is better**; the number is a rank sum and the
+first-ranked candidate has the lowest one.
+
+Regenerate with:
+
+```bash
+python scripts/rank_all_exons.py --top 25
+```
 
 ## The support column is not decoration
 
@@ -132,3 +168,11 @@ the table changes.
 
 The page refuses to help you misuse the two columns it should not be sorted by:
 clicking either header raises a banner saying why that ordering is meaningless.
+
+Each exon row opens to show its 25 candidates, with sequence, length, GC,
+within-exon rank and score, distance from the acceptor, whether the window
+crosses a junction, and whether it passes the design filter. Where the exon has
+a documented lead, the panel says where that lead ranks under the heuristic and
+that it is therefore not in the list. The candidates travel in
+`candidates.json` beside the page rather than inside it, so the page's own HTML
+stays readable.

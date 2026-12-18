@@ -142,6 +142,24 @@ td.note { white-space: normal; min-width: 240px; max-width: 380px; font-size: 0.
 td.note span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 td.exon { font-weight: 600; }
 
+tbody tr.exonrow { cursor: pointer; }
+tbody tr.exonrow.open td { background: var(--accent-soft); }
+td.open-cell { white-space: nowrap; }
+.opener { font: 500 0.74rem/1 var(--body); color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 999px; padding: 4px 9px; cursor: pointer; }
+#detailpanel:empty { display: none; }
+#detailpanel { margin-top: 14px; }
+.detail-box { border: 1px solid var(--rule); border-radius: 8px; background: var(--card); padding: 12px 14px; }
+.detail-box h3 { font-family: var(--body); font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 4px; }
+.detail-box .lede { font-size: 0.82rem; color: var(--ink-soft); margin: 0 0 10px; max-width: 80ch; white-space: normal; }
+.detail-box .lede b { color: var(--warn); font-weight: 600; }
+.cand { width: 100%; border-collapse: collapse; }
+.cand th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-soft); padding: 4px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.cand td { padding: 4px 8px; font-size: 0.8rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.cand tr:last-child td { border-bottom: 0; }
+.cand td.m { font-family: var(--mono); font-size: 0.76rem; }
+.cand td.r { text-align: right; }
+.cand-scroll { overflow-x: auto; }
+
 .pill { display: inline-block; font-size: 0.72rem; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .t1 { background: var(--good-soft); color: var(--good); }
 .t2 { background: var(--accent-soft); color: var(--accent); }
@@ -176,6 +194,10 @@ footer code { font-family: var(--mono); font-size: 0.88em; }
   td.num { text-align: right; }
   td.note { max-width: none; }
   td.note span { -webkit-line-clamp: 6; }
+  .cand th { display: none; }
+  .cand tr { display: block; border-bottom: 1px solid var(--rule); padding: 6px 0; }
+  .cand td { display: flex; justify-content: space-between; gap: 10px; white-space: normal; border: 0; }
+  .cand td::before { content: attr(data-l); color: var(--ink-soft); font-size: 0.7rem; text-transform: uppercase; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -233,6 +255,7 @@ footer code { font-family: var(--mono); font-size: 0.88em; }
     </table>
   </div>
   <div class="empty" id="empty" hidden>No exon matches these filters.</div>
+  <section id="detailpanel"></section>
 
   <footer id="foot"></footer>
 </div>
@@ -265,13 +288,23 @@ footer code { font-family: var(--mono); font-size: 0.88em; }
     { k: "documented_lead", h: "Documented lead", cls: "name" },
     { k: "heuristic_best_name", h: "Heuristic best", cls: "name" },
     { k: "heuristic_best_aso", h: "Heuristic sequence", cls: "seq" },
-    { k: "heuristic_best_score_within_exon", h: "Best score", num: true, danger: "Within-exon rank sum. Sorting the whole table by it is meaningless; use pass rate to compare exons." },
+    { k: "heuristic_best_score_within_exon", h: "Best score (lower better)", num: true, danger: "Within-exon rank sum. Sorting the whole table by it is meaningless; use pass rate to compare exons." },
     { k: "eskip_measurements", h: "Measurements", num: true },
     { k: "eskip_oligomers", h: "Oligomers", num: true },
     { k: "eskip_max_skip_pct", pct: true, h: "Max skip %", num: true, danger: "Measures research effort and which patent reported the row, not biology. Do not rank exons by it." },
     { k: "support", h: "Support", pill: "support" },
-    { k: "notes", h: "Notes", cls: "note" }
+    { k: "notes", h: "Notes", cls: "note" },
+    { k: "_open", h: "Candidates", nosort: true }
   ];
+
+  var candidates = null;      // {fields:[], by_exon:{exon:[[...]]}}
+  var candErr = null;
+  var openExon = null;
+
+  fetch("candidates.json")
+    .then(function (r) { if (!r.ok) { throw new Error("HTTP " + r.status); } return r.json(); })
+    .then(function (j) { candidates = j; if (openExon !== null) { render(); } })
+    .catch(function (e) { candErr = String(e.message || e); });
 
   var sortKey = "priority_rank";
   var sortDesc = false;
@@ -339,12 +372,15 @@ footer code { font-family: var(--mono); font-size: 0.88em; }
     th.innerHTML = c.h + '<span class="tag">' + (prov[c.k] || "") + '</span><span class="arr" data-arr="' + c.k + '"></span>';
     if (c.danger) { th.className = "danger"; th.title = c.danger; }
     th.addEventListener("click", function () {
+      if (c.nosort) { return; }
       if (sortKey === c.k) { sortDesc = !sortDesc; } else { sortKey = c.k; sortDesc = !!c.num && c.k !== "priority_rank" && c.k !== "exon"; }
       sortsel.value = sortKey;
       document.getElementById("dir").checked = sortDesc;
       render();
     });
+    if (c.nosort) { th.style.cursor = "default"; }
     hrow.appendChild(th);
+    if (c.nosort) { return; }
     var opt = document.createElement("option");
     opt.value = c.k;
     opt.textContent = c.h;
@@ -395,6 +431,10 @@ footer code { font-family: var(--mono); font-size: 0.88em; }
   }
 
   function cell(r, c) {
+    if (c.k === "_open") {
+      return '<button class="opener" type="button">' +
+        (openExon === r.exon ? "Hide 25" : "Top 25") + "</button>";
+    }
     var v = r[c.k];
     if (v === "" || v === null || v === undefined) { return '<span style="opacity:.35">&mdash;</span>'; }
     if (c.pill === "tier") { return '<span class="pill ' + tierClass(v) + '">' + tierShort(v) + "</span>"; }
@@ -425,16 +465,81 @@ footer code { font-family: var(--mono); font-size: 0.88em; }
         : shown.length + " of " + rows.length + " exons";
 
     document.getElementById("body").innerHTML = shown.map(function (r) {
-      return "<tr>" + COLS.map(function (c) {
-        var cls = [c.num ? "num" : "", c.cls || ""].join(" ").trim();
-        return '<td data-label="' + c.h + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + cell(r, c) + "</td>";
-      }).join("") + "</tr>";
+      var tr = '<tr class="exonrow' + (openExon === r.exon ? " open" : "") + '" data-exon="' + r.exon + '">' +
+        COLS.map(function (c) {
+          var cls = [c.num ? "num" : "", c.cls || "", c.k === "_open" ? "open-cell" : ""].join(" ").trim();
+          return '<td data-label="' + c.h + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + cell(r, c) + "</td>";
+        }).join("") + "</tr>";
+      return tr;
     }).join("");
+
+    var picked = shown.filter(function (r) { return r.exon === openExon; })[0];
+    document.getElementById("detailpanel").innerHTML = picked ? detail(picked) : "";
 
     document.getElementById("empty").hidden = shown.length > 0;
     document.getElementById("tbl").hidden = shown.length === 0;
 
     exportRows(shown);
+  }
+
+  document.getElementById("body").addEventListener("click", function (e) {
+    var row = e.target.closest("tr.exonrow");
+    if (!row) { return; }
+    var exon = parseInt(row.getAttribute("data-exon"), 10);
+    var wasOpen = openExon === exon;
+    openExon = wasOpen ? null : exon;
+    render();
+    if (!wasOpen) {
+      var panel = document.getElementById("detailpanel");
+      if (panel.firstChild) { panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    }
+  });
+
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+
+  function detail(r) {
+    if (candErr) {
+      return '<div class="detail-box"><h3>Exon ' + r.exon + ' candidates</h3>' +
+        '<p class="lede">The candidate file did not load (' + esc(candErr) +
+        '). The same 25 rows per exon are in <code>data/predictions/ranked_candidates.tsv</code> in the repository.</p></div>';
+    }
+    if (!candidates) {
+      return '<div class="detail-box"><h3>Exon ' + r.exon + " candidates</h3>" +
+        '<p class="lede">Loading&hellip;</p></div>';
+    }
+    var list = candidates.by_exon[String(r.exon)] || [];
+    var flagged = list.filter(function (c) { return !c[6]; }).length;
+    var lede = "The best " + list.length + " of " + r.candidates + " candidate windows in exon " + r.exon +
+      ", at lengths 20, 21, 22, 25 and 30 nt, including windows that cross a splice junction. " +
+      (flagged ? flagged + " of these are flagged by the design filter. " : "All " + list.length + " pass the design filter. ") +
+      "<b>Ranks and scores compare candidates inside this exon only</b>, and are not comparable with any other exon's.";
+    if (r.documented_lead) {
+      lede += " The lead to synthesise, <code>" + esc(r.documented_lead) + "</code>, comes from the fitted model and " +
+        (r.documented_lead_heuristic_rank
+          ? "ranks <b>" + esc(r.documented_lead_heuristic_rank) + "</b> under this heuristic, so it is not in this list."
+          : "is not ranked here.");
+    }
+    var head = ["Rank", "Site", "Sequence 5'&rarr;3'", "nt", "GC", "Score (lower is better)", "From acceptor", "Junction", "Filter"];
+    var body = list.map(function (c) {
+      var cells = [
+        ["Rank", c[0], "r"],
+        ["Site", c[1], "m"],
+        ["Sequence", c[2], "m"],
+        ["nt", c[3], "r"],
+        ["GC", (c[4] * 100).toFixed(0) + "%", "r"],
+        ["Score (lower is better)", c[5].toFixed(4), "r"],
+        ["From acceptor", c[8] === null ? "&mdash;" : c[8] + " nt", "r"],
+        ["Junction", c[9] ? "crosses " + c[9] : "&mdash;", ""],
+        ["Filter", c[6] ? "passes" : "flagged: " + esc(c[7]), ""]
+      ];
+      return "<tr>" + cells.map(function (x) {
+        return '<td data-l="' + x[0] + '"' + (x[2] ? ' class="' + x[2] + '"' : "") + ">" + x[1] + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    return '<div class="detail-box"><h3>Exon ' + r.exon + " &mdash; top " + list.length + " candidates</h3>" +
+      '<p class="lede">' + lede + '</p><div class="cand-scroll"><table class="cand"><thead><tr>' +
+      head.map(function (h) { return "<th>" + h + "</th>"; }).join("") +
+      "</tr></thead><tbody>" + body + "</tbody></table></div></div>";
   }
 
   // Markdown export hands over every filtered row, not just what is drawn.
@@ -443,7 +548,7 @@ footer code { font-family: var(--mono); font-size: 0.88em; }
   addEventListener("claude:export", function (e) {
     e.detail.setRows("#tbl", lastShown.map(function (r) {
       var o = {};
-      COLS.forEach(function (c) { o[c.h] = String(r[c.k] === "" ? "" : r[c.k]); });
+      COLS.forEach(function (c) { if (c.k !== "_open") { o[c.h] = String(r[c.k] === "" ? "" : r[c.k]); } });
       return o;
     }));
   });

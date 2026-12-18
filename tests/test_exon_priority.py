@@ -114,3 +114,61 @@ def test_table_is_up_to_date_with_its_inputs():
         assert str(new["exon"]) == old["exon"]
         assert str(new["tier"]) == old["tier"]
         assert str(new["pass_rate"]) == old["pass_rate"]
+
+
+RANKED = ROOT / "data" / "predictions" / "ranked_candidates.tsv"
+LEAD_RANKS = ROOT / "data" / "predictions" / "documented_lead_ranks.tsv"
+TOP_N = 25
+
+
+def ranked_rows() -> list[dict[str, str]]:
+    return list(csv.DictReader(RANKED.open(newline=""), delimiter="\t"))
+
+
+def test_every_exon_carries_the_full_candidate_shortlist():
+    """Not just the best one, and not a single exon quietly missing."""
+    per_exon: dict[int, int] = {}
+    for row in ranked_rows():
+        exon = int(row["exon"])
+        per_exon[exon] = per_exon.get(exon, 0) + 1
+    assert sorted(per_exon) == list(range(1, 80))
+    assert set(per_exon.values()) == {TOP_N}
+
+
+def test_candidate_ranks_are_dense_within_each_exon():
+    by_exon: dict[int, list[int]] = {}
+    for row in ranked_rows():
+        by_exon.setdefault(int(row["exon"]), []).append(int(row["within_exon_rank"]))
+    for exon, ranks in by_exon.items():
+        assert sorted(ranks) == list(range(1, TOP_N + 1)), f"exon {exon}"
+
+
+def test_shortlisted_candidates_carry_a_sequence_of_the_stated_length():
+    for row in ranked_rows():
+        assert set(row["aso"]) <= set("ACGT"), row["name"]
+        assert len(row["aso"]) == int(row["length"]), row["name"]
+
+
+def test_documented_lead_ranks_are_carried_onto_the_priority_table():
+    ranks = {int(r["exon"]): r for r in csv.DictReader(LEAD_RANKS.open(newline=""), delimiter="\t")}
+    rows = {int(r["exon"]): r for r in read_rows()}
+    assert ranks, "documented_lead_ranks.tsv is empty"
+    for exon, source in ranks.items():
+        assert rows[exon]["documented_lead"] == source["documented_lead"]
+        if source["heuristic_rank"]:
+            expected = source["heuristic_rank"] + " of " + source["of_passing_candidates"]
+            assert rows[exon]["documented_lead_heuristic_rank"] == expected
+
+
+def test_the_documented_leads_are_not_in_the_heuristic_shortlist():
+    """The disagreement is the finding; a test that it holds keeps it visible.
+
+    If a future scoring change puts a documented lead into its exon's top 25,
+    this fails, and whoever made the change should say so rather than let the
+    note in docs/exon-priority-table.md quietly go stale.
+    """
+    shortlisted = {(int(r["exon"]), r["name"]) for r in ranked_rows()}
+    ranks = list(csv.DictReader(LEAD_RANKS.open(newline=""), delimiter="\t"))
+    for source in ranks:
+        key = (int(source["exon"]), source["documented_lead"])
+        assert key not in shortlisted, f"{source['documented_lead']} is now in the top {TOP_N}"

@@ -50,12 +50,12 @@ rho -0.005 against real data. See the synthesis.
 ### Rank candidates for every exon
 
 ```bash
-python scripts/rank_all_exons.py --top 20
+python scripts/rank_all_exons.py --top 25
 ```
 
 About 80 seconds for all 79 exons. Writes:
 
-- `data/predictions/ranked_candidates.tsv` — top candidates per exon with
+- `data/predictions/ranked_candidates.tsv` — top 25 candidates for every one of the 79 exons, with
   every feature
 - `data/predictions/exon_summary.tsv` — one row per exon
 
