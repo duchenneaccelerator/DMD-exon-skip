@@ -81,15 +81,62 @@ That is suggestive, not evidence. With four data points and one striking case it
 would be easy to tell ourselves a story. But it is the kind of pattern worth
 holding onto and re-testing once we have efficiency data attached to more rows.
 
+## Follow-up: tested against MEASURED skipping, not just "was patented"
+
+Everything above used a weak label — a sequence counts as good if someone
+patented or approved it. The eSkip-Finder export gives real skipping
+percentages, so the same terms were re-tested against those.
+
+That dataset carries a large source confound (each applicant shows its own
+molecule favourably), so correlations are computed **within groups matched on
+source, chemistry, exon, concentration, cell type and delivery**, then
+aggregated. Spearman rho, oriented so positive means the feature helps.
+
+On the 565 measurements that map to a scanned 25-mer window, across 58 groups:
+
+| Feature | median rho | groups positive |
+|---|---|---|
+| `overall` (OligoWalk headline) | +0.266 | 79% |
+| **GC content alone** | **+0.270** | 71% |
+| `duplex` | +0.205 | 72% |
+| `break_target` (accessibility) | **+0.000** | 40% |
+
+Two things follow, and the second one corrects what I wrote above.
+
+**1. The negative result holds, and is now much stronger.** Accessibility sits
+at exactly zero against real efficiency data. The earlier finding was against a
+weak label and could have been an artefact of how patents get written; it isn't.
+
+**2. OligoWalk buys nothing over counting G and C.** Its headline score (+0.266)
+does not beat plain GC content (+0.270) on the same measurements. All of the
+apparent predictive value is base composition.
+
+**But GC content is real signal, not a confound.** My framing above — "GC content
+wearing a thermodynamic hat" — was half right. It is correct that `duplex` is
+essentially GC. It was wrong to imply that made the signal empty. Across 2,459
+measurements in 229 length-matched groups, GC content predicts skipping at
+rho = +0.258, the same effect size as oligo length (+0.258) measured separately
+in this project. GC is one of the better simple features we have.
+
+The right conclusion is therefore sharper than the one I first drew: **use GC
+content directly and skip the folding engine**, rather than treating GC as noise
+to be controlled away.
+
 ## What this changes
 
-- **Do not build a ranking on OligoWalk's accessibility term.** It is not
-  predictive here, and on this evidence it would actively mislead.
+- **Do not build a ranking on OligoWalk's accessibility term.** It is flat
+  against measured efficiency and points the wrong way against the patent label.
+- **Do not run OligoWalk for scoring at all.** It costs about a minute per exon
+  and does not beat GC content, which is free.
+- **Do use GC content as a feature**, at an effect size comparable to length.
 - Thermodynamics alone looks insufficient for splice-switching ASOs. This is
   consistent with eSkip-Finder's own design, which leans on sequence and
   splicing features rather than folding energy.
 - The next thing worth building is **ESE/ESS motif scoring plus splice-site
-  strength**, with structure as at most a secondary filter.
+  strength**, with structure as at most a secondary filter. Worth checking
+  whether the ESE hexamer scores carry the same GC confound, since GC-rich
+  hexamers are common in ESE tables — if they do, part of their apparent value
+  is the GC effect rediscovered.
 - OligoWalk stays useful for what it actually does well: checking shortlisted
   candidates for self-structure and oligo-oligo dimerisation, which the
   `intra_oligo` and `inter_oligo` columns give directly.
