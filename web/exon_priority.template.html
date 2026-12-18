@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMD exon priority</title>
+<meta name="claude:search" content="A sortable, filterable table of all 79 exons of the human DMD gene, ranked for antisense exon-skipping drug development. Each row carries exon length, reading frame, protein domain, mutation prevalence, candidate oligo design slack, how many published measurements exist for that exon, and a priority tier. Filter by tier, frame or text and sort by any column, including exon length. A research prioritisation table or target shortlist, like a screening scorecard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a lab bench scorecard -- summary tiles, then one dense sortable
+   table that becomes stacked cards at phone width. Neutrals carry a slight
+   blue bias toward the accent; tier and support are the only coloured things. */
+:root {
+  color-scheme: light;
+  --paper: #f6f7f9;
+  --card: #ffffff;
+  --ink: #16202b;
+  --ink-soft: #5a6878;
+  --rule: #dfe4ea;
+  --accent: #0f766e;
+  --accent-soft: #e2f1ef;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dd;
+  --crit: #9d2d3a;
+  --crit-soft: #fbe6e8;
+  --good: #1f6b3a;
+  --good-soft: #e3f1e8;
+  --display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0f151c;
+    --card: #161e27;
+    --ink: #e6ecf2;
+    --ink-soft: #94a3b3;
+    --rule: #2a3542;
+    --accent: #4fd1c0;
+    --accent-soft: #15302e;
+    --warn: #e0a85a;
+    --warn-soft: #33270f;
+    --crit: #f08b98;
+    --crit-soft: #35181d;
+    --good: #74c493;
+    --good-soft: #15291d;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f151c;
+  --card: #161e27;
+  --ink: #e6ecf2;
+  --ink-soft: #94a3b3;
+  --rule: #2a3542;
+  --accent: #4fd1c0;
+  --accent-soft: #15302e;
+  --warn: #e0a85a;
+  --warn-soft: #33270f;
+  --crit: #f08b98;
+  --crit-soft: #35181d;
+  --good: #74c493;
+  --good-soft: #15291d;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 1400px; margin: 0 auto; padding: 28px 20px 64px; }
+h1 {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+  font-weight: 600;
+  margin: 0 0 6px;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+.sub { color: var(--ink-soft); margin: 0 0 4px; max-width: 68ch; }
+.prov { color: var(--ink-soft); font-size: 0.78rem; font-family: var(--mono); margin: 10px 0 0; }
+.prov a { color: var(--accent); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 24px 0; }
+.tile { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; }
+.tile .n { font-family: var(--display); font-size: 1.85rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .k { color: var(--ink-soft); font-size: 0.8rem; margin-top: 4px; }
+
+.rules { background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--warn); border-radius: 8px; padding: 14px 18px; margin: 0 0 24px; }
+.rules h2 { font-family: var(--body); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warn); margin: 0 0 8px; }
+.rules ol { margin: 0; padding-left: 20px; }
+.rules li { margin-bottom: 6px; max-width: 78ch; }
+.rules li:last-child { margin-bottom: 0; }
+.rules code { font-family: var(--mono); font-size: 0.86em; background: var(--warn-soft); padding: 1px 4px; border-radius: 3px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 14px; }
+.controls label { font-size: 0.82rem; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+input[type="search"], select {
+  font-family: var(--body); font-size: 0.9rem; color: var(--ink);
+  background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px;
+}
+input[type="search"] { min-width: 210px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.chip {
+  font: 500 0.78rem/1 var(--body); color: var(--ink-soft);
+  background: var(--card); border: 1px solid var(--rule); border-radius: 999px;
+  padding: 7px 12px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.chip .c { font-variant-numeric: tabular-nums; opacity: 0.75; margin-left: 5px; }
+
+.count { color: var(--ink-soft); font-size: 0.82rem; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.scroller { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+thead th {
+  position: sticky; top: 0; z-index: 2;
+  background: var(--card); border-bottom: 2px solid var(--rule);
+  text-align: left; padding: 9px 10px; font-size: 0.74rem; font-weight: 600;
+  letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-soft);
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+thead th:hover { color: var(--accent); }
+thead th .tag { font-family: var(--mono); font-size: 0.85em; opacity: 0.6; margin-left: 3px; text-transform: none; }
+thead th .arr { color: var(--accent); margin-left: 3px; }
+thead th.danger { color: var(--warn); }
+tbody td { padding: 8px 10px; border-bottom: 1px solid var(--rule); font-size: 0.86rem; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--accent-soft); }
+td.num { text-align: right; }
+td.seq, td.name { font-family: var(--mono); font-size: 0.8rem; }
+td.note { white-space: normal; min-width: 240px; max-width: 380px; font-size: 0.8rem; color: var(--ink-soft); }
+td.note span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+td.exon { font-weight: 600; }
+
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.t1 { background: var(--good-soft); color: var(--good); }
+.t2 { background: var(--accent-soft); color: var(--accent); }
+.t3, .t4 { background: var(--warn-soft); color: var(--warn); }
+.t5, .t6, .t7, .t8 { background: var(--rule); color: var(--ink-soft); }
+.s-none, .s-very { background: var(--crit-soft); color: var(--crit); }
+.s-thin { background: var(--warn-soft); color: var(--warn); }
+.s-moderate { background: var(--accent-soft); color: var(--accent); }
+.s-strong { background: var(--good-soft); color: var(--good); }
+
+.warnbar { display: none; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); border-radius: 6px; padding: 9px 12px; font-size: 0.84rem; margin-bottom: 10px; }
+.warnbar.on { display: block; }
+.empty { padding: 36px; text-align: center; color: var(--ink-soft); }
+footer { margin-top: 28px; color: var(--ink-soft); font-size: 0.8rem; max-width: 78ch; }
+footer code { font-family: var(--mono); font-size: 0.88em; }
+
+@media (max-width: 560px) {
+  .wrap { padding: 20px 14px 48px; }
+  .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { padding: 10px 12px; }
+  .tile .n { font-size: 1.4rem; }
+  .tile .k { font-size: 0.72rem; }
+  .rules { padding: 12px 14px; font-size: 0.86rem; }
+}
+@media (max-width: 760px) {
+  .scroller { border: 0; background: transparent; overflow-x: visible; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  tbody tr { display: block; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 10px; padding: 6px 2px; }
+  tbody tr:hover { background: var(--card); }
+  tbody td { display: flex; justify-content: space-between; gap: 14px; border: 0; padding: 4px 12px; white-space: normal; }
+  tbody td::before { content: attr(data-label); color: var(--ink-soft); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; flex: 0 0 auto; }
+  td.num { text-align: right; }
+  td.note { max-width: none; }
+  td.note span { -webkit-line-clamp: 6; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DMD exon priority</h1>
+    <p class="sub">One row for each of the 79 exons of the dystrophin gene, joining prevalence, reading frame, protein domain, oligo design slack and measured support into a single ranked table. Sort by any column; filter by tier, frame or text.</p>
+    <p class="prov" id="prov"></p>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="rules">
+    <h2>What this table may not be used for</h2>
+    <ol>
+      <li><code>best score</code> is a rank sum computed <em>inside</em> one exon. It is not comparable between exons, and sorting the whole table by it produces a meaningless ordering. The cross-exon comparable design number is <code>pass rate</code>, because the design filter reads only the oligo's own sequence.</li>
+      <li><code>max skip %</code> measures research effort and which patent reported the row, not biology. Golodirsen is reported from 0.1% to 90.5% depending on the filing. Never rank exons by it.</li>
+      <li>Which exon to target is decided by prevalence, domain biology and design slack, never by predicted skipping efficiency. Cross-exon skippability was measured and found not to be predictable. The model's job starts after the exon is chosen.</li>
+    </ol>
+  </section>
+
+  <div class="controls">
+    <label>Search <input type="search" id="q" placeholder="exon, domain, sequence, note"></label>
+    <label>Frame
+      <select id="frame">
+        <option value="">any</option>
+        <option value="in-frame">in-frame</option>
+        <option value="out-of-frame">out-of-frame</option>
+      </select>
+    </label>
+    <label>Support
+      <select id="support">
+        <option value="">any</option>
+        <option value="measured">at least one measurement</option>
+        <option value="ten">10 or more measurements</option>
+        <option value="unmeasured">fewer than 10</option>
+      </select>
+    </label>
+    <label>Sort
+      <select id="sortsel"></select>
+    </label>
+    <label><input type="checkbox" id="dir"> descending</label>
+  </div>
+
+  <div class="chips" id="tierchips"></div>
+  <div class="warnbar" id="warnbar"></div>
+  <p class="count" id="count"></p>
+
+  <div class="scroller">
+    <table id="tbl">
+      <thead><tr id="hrow"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+  <div class="empty" id="empty" hidden>No exon matches these filters.</div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>
+(function () {
+  "use strict";
+  var payload = JSON.parse(document.getElementById("data").textContent);
+  var rows = payload.rows;
+  var prov = payload.column_provenance;
+
+  var COLS = [
+    { k: "priority_rank", h: "#", num: true },
+    { k: "exon", h: "Exon", num: true, cls: "exon" },
+    { k: "tier", h: "Tier", pill: "tier" },
+    { k: "exon_length_nt", h: "Length nt", num: true },
+    { k: "frame", h: "Frame" },
+    { k: "region", h: "Domain" },
+    { k: "route", h: "Route" },
+    { k: "block", h: "Block" },
+    { k: "single_skip_pct_all_dmd", pct: true, h: "Single-skip % of DMD", num: true },
+    { k: "pct_all_dmd", pct: true, h: "% all DMD", num: true },
+    { k: "pct_small_lesions", pct: true, h: "% small lesions", num: true },
+    { k: "pct_deletions", pct: true, h: "% deletions", num: true },
+    { k: "pct_duplications", pct: true, h: "% duplications", num: true },
+    { k: "candidates", h: "Candidates", num: true },
+    { k: "passing", h: "Passing", num: true },
+    { k: "pass_rate", h: "Pass rate", num: true },
+    { k: "documented_lead", h: "Documented lead", cls: "name" },
+    { k: "heuristic_best_name", h: "Heuristic best", cls: "name" },
+    { k: "heuristic_best_aso", h: "Heuristic sequence", cls: "seq" },
+    { k: "heuristic_best_score_within_exon", h: "Best score", num: true, danger: "Within-exon rank sum. Sorting the whole table by it is meaningless; use pass rate to compare exons." },
+    { k: "eskip_measurements", h: "Measurements", num: true },
+    { k: "eskip_oligomers", h: "Oligomers", num: true },
+    { k: "eskip_max_skip_pct", pct: true, h: "Max skip %", num: true, danger: "Measures research effort and which patent reported the row, not biology. Do not rank exons by it." },
+    { k: "support", h: "Support", pill: "support" },
+    { k: "notes", h: "Notes", cls: "note" }
+  ];
+
+  var sortKey = "priority_rank";
+  var sortDesc = false;
+  var activeTiers = Object.create(null);
+
+  function tierClass(tier) {
+    var head = String(tier).charAt(0);
+    return "t" + (head >= "1" && head <= "8" ? head : "8");
+  }
+  function supportClass(s) {
+    return "s-" + String(s).split(" ")[0];
+  }
+  function tierShort(tier) {
+    var parts = String(tier).split(" - ");
+    return parts.length > 1 ? parts[1] : String(tier).replace(/^-\s*/, "");
+  }
+
+  // Tiles. These three figures are the point of the page.
+  var tier1 = rows.filter(function (r) { return String(r.tier).charAt(0) === "1"; });
+  var reach = tier1.reduce(function (a, r) { return a + (parseFloat(r.single_skip_pct_all_dmd) || 0); }, 0);
+  var thin = rows.filter(function (r) { return r.eskip_measurements < 10; }).length;
+  var tiles = [
+    { n: rows.length, k: "exons, every one scored" },
+    { n: tier1.length, k: "in the tier-1 rod platform" },
+    { n: reach.toFixed(2) + "%", k: "of all DMD reachable by those, one ASO each" },
+    { n: thin, k: "exons with fewer than 10 published measurements" }
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(function (t) {
+    return '<div class="tile"><div class="n">' + t.n + '</div><div class="k">' + t.k + "</div></div>";
+  }).join("");
+
+  document.getElementById("prov").innerHTML =
+    "Generated by scripts/build_exon_priority.py at commit __SHA__ &middot; " +
+    "provenance S sourced, C computed, E estimate &middot; " +
+    '<a href="https://github.com/duchenneaccelerator/DMD-exon-skip/blob/main/data/predictions/exon_priority.tsv">exon_priority.tsv</a>';
+
+  // Tier filter chips, ordered as the tiers are.
+  var tierOrder = [];
+  var tierCount = Object.create(null);
+  rows.forEach(function (r) {
+    if (!(r.tier in tierCount)) { tierCount[r.tier] = 0; tierOrder.push(r.tier); }
+    tierCount[r.tier] += 1;
+  });
+  tierOrder.sort();
+  var chipWrap = document.getElementById("tierchips");
+  tierOrder.forEach(function (tier) {
+    var b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = tierShort(tier) + '<span class="c">' + tierCount[tier] + "</span>";
+    b.addEventListener("click", function () {
+      if (activeTiers[tier]) { delete activeTiers[tier]; } else { activeTiers[tier] = true; }
+      b.setAttribute("aria-pressed", activeTiers[tier] ? "true" : "false");
+      render();
+    });
+    chipWrap.appendChild(b);
+  });
+
+  // Header row, and the sort dropdown that mirrors it for phone use.
+  var hrow = document.getElementById("hrow");
+  var sortsel = document.getElementById("sortsel");
+  COLS.forEach(function (c) {
+    var th = document.createElement("th");
+    th.innerHTML = c.h + '<span class="tag">' + (prov[c.k] || "") + '</span><span class="arr" data-arr="' + c.k + '"></span>';
+    if (c.danger) { th.className = "danger"; th.title = c.danger; }
+    th.addEventListener("click", function () {
+      if (sortKey === c.k) { sortDesc = !sortDesc; } else { sortKey = c.k; sortDesc = !!c.num && c.k !== "priority_rank" && c.k !== "exon"; }
+      sortsel.value = sortKey;
+      document.getElementById("dir").checked = sortDesc;
+      render();
+    });
+    hrow.appendChild(th);
+    var opt = document.createElement("option");
+    opt.value = c.k;
+    opt.textContent = c.h;
+    sortsel.appendChild(opt);
+  });
+  sortsel.value = sortKey;
+
+  sortsel.addEventListener("change", function () { sortKey = sortsel.value; render(); });
+  document.getElementById("dir").addEventListener("change", function (e) { sortDesc = e.target.checked; render(); });
+  document.getElementById("q").addEventListener("input", render);
+  document.getElementById("frame").addEventListener("change", render);
+  document.getElementById("support").addEventListener("change", render);
+
+  function matches(r) {
+    var q = document.getElementById("q").value.trim().toLowerCase();
+    if (q) {
+      var hay = COLS.map(function (c) { return r[c.k]; }).join(" ").toLowerCase();
+      if (hay.indexOf(q) === -1) { return false; }
+    }
+    var f = document.getElementById("frame").value;
+    if (f && r.frame !== f) { return false; }
+    var s = document.getElementById("support").value;
+    if (s === "measured" && r.eskip_measurements < 1) { return false; }
+    if (s === "ten" && r.eskip_measurements < 10) { return false; }
+    if (s === "unmeasured" && r.eskip_measurements >= 10) { return false; }
+    var picked = Object.keys(activeTiers);
+    if (picked.length && !activeTiers[r.tier]) { return false; }
+    return true;
+  }
+
+  function compare(a, b) {
+    var col = COLS.filter(function (c) { return c.k === sortKey; })[0] || {};
+    var x = a[sortKey], y = b[sortKey];
+    var r;
+    if (col.num) {
+      var nx = x === "" || x === null || x === undefined ? null : parseFloat(x);
+      var ny = y === "" || y === null || y === undefined ? null : parseFloat(y);
+      if (nx === null && ny === null) { r = 0; }
+      else if (nx === null) { r = 1; }      // blanks always last, both directions
+      else if (ny === null) { r = -1; }
+      else { r = nx - ny; }
+      if (nx !== null && ny !== null && sortDesc) { r = -r; }
+      return r || a.exon - b.exon;
+    }
+    r = String(x).localeCompare(String(y));
+    if (sortDesc) { r = -r; }
+    return r || a.exon - b.exon;
+  }
+
+  function cell(r, c) {
+    var v = r[c.k];
+    if (v === "" || v === null || v === undefined) { return '<span style="opacity:.35">&mdash;</span>'; }
+    if (c.pill === "tier") { return '<span class="pill ' + tierClass(v) + '">' + tierShort(v) + "</span>"; }
+    if (c.pill === "support") { return '<span class="pill ' + supportClass(v) + '">' + v + "</span>"; }
+    if (c.k === "pass_rate") { return (parseFloat(v) * 100).toFixed(1) + "%"; }
+    var safe = String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    if (c.pct) { return safe + "%"; }
+    if (c.cls === "note") { return '<span title="' + safe.replace(/"/g, "&quot;") + '">' + safe + "</span>"; }
+    return safe;
+  }
+
+  function render() {
+    var shown = rows.filter(matches).slice().sort(compare);
+
+    COLS.forEach(function (c) {
+      var el = document.querySelector('[data-arr="' + c.k + '"]');
+      el.textContent = sortKey === c.k ? (sortDesc ? "\u25bc" : "\u25b2") : "";
+    });
+
+    var col = COLS.filter(function (c) { return c.k === sortKey; })[0] || {};
+    var bar = document.getElementById("warnbar");
+    bar.textContent = col.danger || "";
+    bar.className = col.danger ? "warnbar on" : "warnbar";
+
+    document.getElementById("count").textContent =
+      shown.length === rows.length
+        ? rows.length + " exons"
+        : shown.length + " of " + rows.length + " exons";
+
+    document.getElementById("body").innerHTML = shown.map(function (r) {
+      return "<tr>" + COLS.map(function (c) {
+        var cls = [c.num ? "num" : "", c.cls || ""].join(" ").trim();
+        return '<td data-label="' + c.h + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + cell(r, c) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+
+    document.getElementById("empty").hidden = shown.length > 0;
+    document.getElementById("tbl").hidden = shown.length === 0;
+
+    exportRows(shown);
+  }
+
+  // Markdown export hands over every filtered row, not just what is drawn.
+  var lastShown = rows;
+  function exportRows(shown) { lastShown = shown; }
+  addEventListener("claude:export", function (e) {
+    e.detail.setRows("#tbl", lastShown.map(function (r) {
+      var o = {};
+      COLS.forEach(function (c) { o[c.h] = String(r[c.k] === "" ? "" : r[c.k]); });
+      return o;
+    }));
+  });
+
+  document.getElementById("foot").innerHTML =
+    "Prevalence from Leckie, Zia &amp; Yokota 2024, <em>Genes</em> 15:1489, UMD-DMD Table 1, N=1,717; percentages are within each mutation class. " +
+    "Candidate counts come from <code>rank_all_exons.py</code> under its CLI defaults, so junction-spanning windows are included. " +
+    "Measurement counts are derived from the eSkip-Finder database export, which is not redistributed. " +
+    "Exon 23's counts are inflated: most of its rows are mouse <em>Dmd</em> exon 23 labelled as human in the export. " +
+    "This page is a snapshot; the table it is built from lives in the repository and is regenerated by script.";
+
+  render();
+}());
+</script>
+</body>
+</html>

@@ -76,7 +76,7 @@ use of a score on this table needs the support check beside it.
 
 What the column shows, aggregated:
 
-- **46 of 79 exons have fewer than 10 measurements**, and 3 have none.
+- **49 of 79 exons have fewer than ten measurements**, and 3 of those have none at all.
 - **The entire 20-exon tier-1 platform rests on 97 measurements**, fewer than
   one sixth of what exon 51 alone has (632).
 - Only 6 exons reach "strong", and they are the commercial hotspots plus exon 55.
@@ -114,3 +114,21 @@ The first step needs the eSkip-Finder export, which is in project files rather
 than this repository (see [`eskip-data.md`](eskip-data.md)). Its output,
 `data/eskip/exon_measurement_counts.tsv`, is a derived statistic and is
 committed, so the second step runs from a clean clone.
+
+## The browsable version
+
+`web/exon_priority.template.html` plus `scripts/build_exon_priority_page.py`
+render the same rows as a sortable, filterable page:
+
+```bash
+python scripts/build_exon_priority_page.py --out /tmp/exon_priority.html
+```
+
+The script embeds the rows from `exon_priority.json` and stamps the commit it
+built from onto the page, so a published copy is a snapshot of a known commit
+rather than something that drifts quietly. The rendered HTML is not committed —
+it would be a second copy of the data in git. Rebuild and republish it whenever
+the table changes.
+
+The page refuses to help you misuse the two columns it should not be sorted by:
+clicking either header raises a banner saying why that ordering is meaningless.
