@@ -34,6 +34,10 @@ treated as order-of-magnitude only.
 7. **Exon 8 is not a bubble case; it is a different case.** It has zero
    small-lesion applicability in UMD-DMD. Its 3.3% is deletions and duplications.
    §7.
+8. **Duplications are the second-biggest opportunity and the most de-risked.**
+   Exon 2, exons 6&7 and exon 8 are 4.77% of all DMD, the mechanism restores
+   full-length protein, and approved PMOs already raised dystrophin from 0.94% to
+   5.1% in duplication patients. Exon 2 is taken; 6&7 and 8 appear open. **§7c.**
 
 ---
 
@@ -513,6 +517,101 @@ problem, and there is no reason to solve it first.
 
 ---
 
+## 7c. The duplication programme, checked
+
+§7 reassigned exon 8 to a duplication programme and flagged that the competitive
+position needed checking before committing. Checked below. The conclusion
+strengthens: **duplications are the most clinically de-risked opportunity in the
+gene, and they are larger than either umbrella.** But one caveat I got wrong
+first time has to be carried.
+
+### Size
+
+Duplications are ~13.5% of UMD-DMD records. **[S]** The concentration is extreme:
+
+| target | % of duplications | % of all DMD | US patients |
+|---|---|---|---|
+| exon 2 | 16.8% | 2.27% | 180–270 |
+| exons 6&7 | 10.3% | 1.39% | 110–170 |
+| exon 8 | 8.2% | 1.11% | 90–130 |
+| **top three** | **35.3%** | **4.77%** | **380–570** |
+
+**[S] for the percentages, [E] for the patient counts.** Three targets reach
+4.77% of all DMD — nearly twice umbrella 17–22 and more than either umbrella and
+exon 35 combined. The next tier (56, 44, 52, 18, each ~3% of duplications) adds
+little individually.
+
+### Why this is the easiest mechanism in the gene
+
+For a deletion or a nonsense mutation, skipping produces a *truncated* protein
+and you inherit all the functionality risk of §5. For a single-exon duplication,
+skipping one copy of the duplicated exon restores **full-length wild-type
+dystrophin**. There is no truncation and no domain to argue about.
+
+### It is already proven in humans — with drugs that are already approved
+
+This is the part I had not checked and it is the strongest evidence in this
+document. A 48-week open-label study gave **casimersen and golodirsen — both
+already FDA-approved — to 3 patients with exon 45 or exon 53 duplications**.
+Dystrophin rose from **0.94% ± 0.59% of normal to 5.1% ± 2.9%** by western blot,
+and dystrophin-positive fibres from **14% ± 17% to 50% ± 42%**. Upper limb,
+pulmonary and cardiac function appeared stable in the two subjects who could be
+evaluated. **[S]** (Nicolau et al. 2024, J Neuromuscul Dis, doi:10.3233/JND-230107.)
+
+Note the magnitude: ~5% dystrophin is *higher* than what these PMOs typically
+achieve in deletion patients, and eteplirsen's contested ~1% is the benchmark the
+whole class has been criticised over. Restoring full-length protein appears to be
+an easier problem than restoring a truncated one, which is what the mechanism
+predicts. n = 3, open label, no control — but it is human data with approved
+molecules.
+
+### The caveat I had wrong
+
+I wrote in §7 that the functionality risk "vanishes". It does not vanish; it
+**moves**, from protein function to splicing stoichiometry. The ASO cannot tell
+the two copies apart, so it may skip **both**, which is frame-disrupting.
+
+In patient myotubes: an exon 45 duplication mostly single-skipped and produced
+wild-type dystrophin (5–8% of normal, >80% of myotubes positive), but an exon 44
+duplication skipped **both** copies in most transcripts, giving an out-of-frame
+product that needed exon 43 co-skipped to rescue. A multi-exon 52–62 duplication
+failed outright. **[S]** (Aartsma-Rus et al. 2007, BMC Med Genet 8:43.)
+
+So **single-versus-double skipping is exon-specific and must be measured, not
+assumed**, and it is plausibly dose-dependent — more efficient skipping makes
+double-skipping *more* likely, which inverts the usual "more potency is better"
+intuition. That is an unusual and testable prediction, and it is a question our
+scoring pipeline cannot answer, because it ranks binding sites rather than
+modelling splicing stoichiometry. It needs a cell assay.
+
+### Competitive position
+
+Exon 2 duplication is **taken**: scAAV9.U7.ACCA (Nationwide Children's) is in a
+Phase 1/2 that is active, not recruiting, and has reported restoration of
+full-length dystrophin. **[S]** It is an AAV/U7 approach, so a PMO would be a
+different modality against an established lead, in the largest single
+duplication indication.
+
+**Exons 6&7 and exon 8 are, as far as I can find, unclaimed** — 1.39% and 1.11%
+of all DMD, 200–300 US patients combined, with the mechanism already shown to
+work in humans using approved chemistry. **[E] on "unclaimed": absence of
+evidence from a literature and pipeline search, not a cleared freedom-to-operate
+opinion.** That needs a patent search before anyone relies on it.
+
+Caution on exons 6&7: they need both exons skipped together (292 nt, out of frame
+as a pair **[C]**), so it is a two-ASO product, and it sits in ABD1 where the
+cardiac signal lives — though for a duplication that matters less, since the
+product is full-length.
+
+### Where this lands in the ordering
+
+Duplications now look like the **second** programme after the in-frame rod
+platform, ahead of both umbrellas: larger than either, mechanistically simpler,
+and already demonstrated in humans. Exon 8 belongs here and not in the stop-codon
+list, which was the original point — but for a better reason than I gave.
+
+---
+
 ## 8. Ranked shortlist of first targets
 
 Ranked on: (1) is the resulting protein known to work in humans, (2) how many
@@ -562,10 +661,13 @@ abnormalities in the BMD cohort. **[S]** Demote on biology.
 
 ### Tier 3 — defer
 
-**7. Exons 2 + 8 as a duplication programme** (~3.4% of all DMD). Mechanistically
-the easiest target in the whole analysis — full-length protein, no functionality
-risk — but it is an AAV/U7 play already underway at Nationwide Children's for
-exon 2, so the competitive position needs checking before committing. **[S]**
+**7. Exons 2 + 8 as a duplication programme** — now checked and **promoted out of
+Tier 3; see §7c.** The top three duplication targets (exon 2, exons 6&7, exon 8)
+are 4.77% of all DMD, larger than either umbrella, the mechanism restores
+full-length protein, and it is already demonstrated in humans with approved
+drugs. Exon 2 is taken by an AAV/U7 programme; exons 6&7 and exon 8 appear
+unclaimed. Carries one real risk: the ASO may skip both copies of the duplicated
+exon. **[S]**
 
 **8. Exons 65–70** (~1.3–2.1%). Largest rare cluster, worst biology. Needs a
 research answer on CRD-deleted dystrophin function before it is a programme.
@@ -632,6 +734,17 @@ the risk the preclinical skipping assay cannot measure.
   doi:10.1542/peds.2014-2044 — https://stacks.cdc.gov/view/cdc/31739
 - NCT04240314, AAV9 U7snRNA gene therapy for DMD exon 2 duplications —
   https://clinicaltrials.gov/study/NCT04240314
+- Nicolau S, Malhotra J, Kaler M, et al. *Increase in Full-Length Dystrophin by
+  Exon Skipping in Duchenne Muscular Dystrophy Patients with Single Exon
+  Duplications: An Open-label Study.* J Neuromuscul Dis. 2024;11(3).
+  doi:10.3233/JND-230107. PMID 38461513 —
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC11091625/
+- Aartsma-Rus A, Janson AAM, van Ommen GJB, van Deutekom JCT. *Antisense-induced
+  exon skipping for duplications in Duchenne muscular dystrophy.* BMC Med Genet.
+  2007;8:43. doi:10.1186/1471-2350-8-43 —
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC1931584/
+- scAAV9.U7.ACCA programme status (Phase 1/2, active not recruiting) —
+  https://www.parentprojectmd.org/drug-development-pipeline/scaav9-u7-acca/
 - Sarepta Therapeutics Q3 2024 results (PMO franchise $248.8M in quarter) —
   https://investorrelations.sarepta.com/news-releases/news-release-details/sarepta-therapeutics-announces-third-quarter-2024-financial
 - Sarepta Therapeutics Q3 2026 earnings call (PMO franchise $240.3M in quarter;
