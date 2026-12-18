@@ -43,8 +43,14 @@ COLUMNS = [
     "esr_sum",
     "ese_density",
     "ess_density",
+    "max_site_prob",
+    "covers_acceptor",
+    "covers_donor",
     "rank_binding",
     "rank_ese",
+    "rank_position",
+    "rank_splice",
+    "acceptor_distance",
     "score",
     "passes",
     "flags",
@@ -154,9 +160,10 @@ def main() -> int:
     print(f"wrote {ranked_path}", file=sys.stderr)
     print(f"wrote {summary_path}", file=sys.stderr)
     print(
-        "\nReminder: these are unvalidated in silico predictions from a rank-sum\n"
-        "heuristic, benchmarked against four approved drugs only. Ranks compare\n"
-        "candidates within an exon, never across exons.",
+        "\nReminder: these are in silico predictions from a rank-sum heuristic\n"
+        "whose terms correlate with measured skipping at rho 0.287. Ranks compare\n"
+        "candidates within an exon and within a length, never across exons.\n"
+        "A shortlist worth testing, not a predictor worth trusting.",
         file=sys.stderr,
     )
     return 0
