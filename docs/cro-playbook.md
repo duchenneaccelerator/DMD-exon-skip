@@ -297,6 +297,66 @@ same as nothing being *filed*. That search is running separately.
 
 ---
 
+## Part 4 — What the dataset costs
+
+Costing the five lines Jesse asked for. **Sourced** means a published list price
+we read; **estimate** means our range, because no vendor in that category
+publishes prices. The quantity assumptions are ours and are stated so they can
+be argued with — they move the totals far more than the unit prices do.
+
+| Line | Quantity assumption | Unit cost | Line total |
+|---|---|---|---|
+| **1. Naked PMOs for new exon skips** | 3 per exon skip (2 candidate sites + 1 scrambled) × 30, plus 2 shared controls = 92 oligos, each ≤25 nt | $450 / 300 nmol — **sourced** ([Gene Tools](https://gene-tools.com/current_price_list)) | **$41,400** |
+| **2. Brute-force PMO screening at a CDMO, 30 exon skips** | 20 tiled PMOs per exon = 600 PMOs; one screening dose in triplicate, ddPCR readout | Synthesis $450 each — **sourced**. Assay $150–$400 per condition — **estimate**; no CRO publishes one | **$360,000–$510,000** |
+| **3. Lentiviral screen assay** | Arrayed: 30 constructs. Pooled: one library, one packaging prep, NGS readout | Packaging $649/prep ([VectorBuilder](https://en.vectorbuilder.com/products-services/service/lentivirus-packaging.html) medium) or $900 external academic ([Boston Children's Viral Core](https://research.childrenshospital.org/resources/cores/viral-core/services)) — **sourced**. Cloning, cell lines, NGS — **estimate** | **$30,000–$52,000** arrayed; **$11,000–$30,000** pooled |
+| **4. RNA-seq for off-target effects** | Treated vs scrambled, triplicate = 6 samples per exon skip × 30 = 180 samples, at a depth that can see junctions | $99/sample at 6 G raw data — **sourced** ([Novogene](https://web.novogene.com/Website_mRNA_Online_Ordering_Oct26), US only, offer ends 1 Jan 2027) = $17,820. At 50–100M reads, $200–$300/sample — **estimate**, plus extraction and analysis | **$50,000–$85,000** at useful depth |
+| **5. Freedom to operate** | A nucleotide sequence search against patent sequence listings, batched into ~6 searches; then written attorney opinions on the 5 exons you actually fund | Search $800–$4,000, top of range for biotech needing sequence searching — **sourced** ([Synoptic IP](https://synopticip.com/freedom-to-operate-search-guide/)). Opinion charged separately, no published figure — **estimate** $15,000–$40,000 each | **$12,000–$30,000** searches; **$75,000–$200,000** for five opinions |
+
+**Programme total as specified: roughly $560,000–$890,000.** That excludes
+labour, cell-culture consumables, and a commercial CRO's project-management and
+reporting overhead, which can roughly double a materials-only estimate.
+
+### Which lines are the big ones
+
+**Line 2 is 60–70% of the programme, and it is big because of a design choice
+rather than a price.** Six hundred PMOs at list is $270,000 of chemistry before
+a single measurement. Two ways to keep the result and lose most of the cost:
+
+- Run the **primary screen in 2'-O-methyl** and reserve PMO for confirming the
+  top two or three sites per exon. Per-oligo cost falls by roughly 3–10x
+  (**estimate**; the 2'OMe vendors do not publish either). The caveat is ours
+  and it is real: our own data says oligo length behaves differently in the two
+  chemistries, so a 2'OMe screen ranks sites but does not transfer length
+  choices to PMO.
+- Or run it as a **pooled lentiviral U7-antisense library** with an NGS readout
+  — line 3's pooled option doing line 2's job. U7 snRNA exon-skipping vectors
+  for DMD are well established, so this is not a new technique, though we found
+  no published pooled screen of this shape. It collapses lines 2 and 3 into
+  roughly $11,000–$30,000 plus sequencing.
+
+**Line 5's searches are the cheapest thing on the list and should be bought
+first**, because they can reorder the programme before any money goes into
+chemistry. The opinions are the expensive part and should be bought only on the
+exons you commit to. The specific thing to buy is a sequence search against
+patent sequence listings — exactly what our own claims review could not do.
+
+**Line 4 scales linearly and should be staged.** RNA-seq on 30 exon skips
+before any of them has shown skipping is spending ahead of the information.
+Three to five exons is $8,000–$14,000 and tells you whether the chemistry has
+an off-target signature at all.
+
+**Line 1 is small and should be spent now.** It is 5% of the programme and the
+only line that produces a result nothing else can give you.
+
+### A staged version of the same dataset
+
+Line 1 in full, line 2 as a 2'OMe or pooled primary screen, line 3 pooled,
+line 4 on five exons, line 5 searches only: **roughly $150,000–$280,000**, and
+it answers the same questions in the same order. The full-price version mainly
+buys PMO-grade confirmation on exons you have no reason yet to confirm.
+
+---
+
 ## What to do this week
 
 1. Email the Murdoch/Perron Molecular Therapy Laboratory with the one-page
@@ -305,7 +365,10 @@ same as nothing being *filed*. That search is running separately.
 2. In parallel, price a Gene Tools order for the four PMOs so the sequences are
    ready to ship the moment a lab says yes. Nothing about that order depends on
    which lab runs it.
-3. Keep the patient-line search and the duplication FTO search running
-   separately. Neither should hold up step 1.
+3. Commission the patent sequence-listing search. It is the cheapest line in
+   the budget and the only one that can reorder the programme before money goes
+   into chemistry.
+4. Keep the patient-line search running separately. None of the above should
+   wait for it.
 
 Nobody has been contacted. All of the above is a plan.
