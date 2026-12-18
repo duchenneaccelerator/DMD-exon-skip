@@ -59,6 +59,23 @@ About 80 seconds for all 79 exons. Writes:
   every feature
 - `data/predictions/exon_summary.tsv` — one row per exon
 
+### Which exons should we go after first?
+
+```bash
+python scripts/build_eskip_exon_counts.py /path/to/eskip_measurements.tsv
+python scripts/build_exon_priority.py
+```
+
+Writes `data/predictions/exon_priority.tsv` (and the same rows as `.json`):
+**one row per exon, joining prevalence, frame, domain, design slack and
+measurement support into a single sortable table**, with a tier under the
+current strategy. See [`docs/exon-priority-table.md`](docs/exon-priority-table.md)
+for what each column means and what it may not be used for.
+
+The first script needs the eSkip-Finder export, which is not in this repository
+(see [`docs/eskip-data.md`](docs/eskip-data.md)); the derived counts it writes
+are committed, so the second script runs from a clean clone.
+
 ### Which exon should I skip for this patient?
 
 ```python
