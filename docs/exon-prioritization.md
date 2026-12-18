@@ -641,7 +641,16 @@ duplication indication.
 of all DMD, 200–300 US patients combined, with the mechanism already shown to
 work in humans using approved chemistry. **[E] on "unclaimed": absence of
 evidence from a literature and pipeline search, not a cleared freedom-to-operate
-opinion.** That needs a patent search before anyone relies on it.
+opinion.**
+
+That patent search has now been done: [`fto-duplication-exons.md`](fto-duplication-exons.md).
+It found no granted claim to skipping exon 6 or exon 7 [S], and the UWA family
+that disclosed oligos for them has expired [S]. Exon 8 is crowded — one live UWA
+patent to 2031 claims the H8A(+42+66) site for exon 8+9 double skipping, which is
+the wrong product for a duplication anyway [S]. Exon 2 is blocked for the AAV/U7
+route out to 2034 [S], though every independent claim in that family requires a
+recombinant AAV, so a synthetic ASO may sit outside them [E]. Still a landscape
+review, not legal advice, and blind to anything filed in the last 18 months.
 
 Caution on exons 6&7: they need both exons skipped together (292 nt, out of frame
 as a pair **[C]**), so it is a two-ASO product, and it sits in ABD1 where the
