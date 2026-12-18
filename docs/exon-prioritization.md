@@ -507,6 +507,42 @@ right regulatory shape is a master protocol with per-exon sub-studies, where the
 platform is established once and each new exon is a sequence change. Precisely
 the structure the PMO franchise already walked through three times.
 
+### Is the platform actually designable? Checked, yes
+
+A 20-exon platform is worth nothing if some members have no usable ASO site. Ran
+the scan pipeline over all 20 (`scripts/rank_all_exons.py --exons 24,...,47`):
+**every one has hundreds of candidates surviving the design filters, minimum 372
+(exon 38), maximum 1,092 (exon 42)**. No member is design-limited. **[C]**
+
+This check is legitimate across exons even though the *scores* are not. The
+score is a rank sum computed within an exon, so it cannot be compared between
+exons — but `passes` is an absolute, sequence-intrinsic filter (GC bounds,
+G-quadruplex, homopolymer run, self-structure), so pass **rate** is comparable.
+**[C]**
+
+| exon | nt | candidates | passing | pass rate |
+|---|---|---|---|---|
+| 41 | 183 | 1,102 | 1,057 | 96% |
+| 42 | 195 | 1,162 | 1,092 | 94% |
+| 37 | 171 | 1,042 | 932 | 89% |
+| **34** | 171 | 1,042 | 931 | **89%** |
+| **35** | 180 | 1,087 | 959 | **88%** |
+| 29–33, 39, 47, 26, 30, 32 | — | — | — | 76–87% |
+| **23** | 213 | 1,252 | 903 | **72%** |
+| 27, 28, 33, 36, 40, 24 | — | — | — | 60–71% |
+| 38 | 123 | 802 | 372 | 46% |
+
+Median pass rate 77%, range 46–96%.
+
+**This also bears on the exon 35 / 23 / 34 tie-break.** I had flagged that exon
+23 would win a naive best-window comparison simply by being longer (213 nt vs 180
+and 171, so ~29% more draws). It does generate the most raw candidates — and then
+loses most of the advantage to design flags, ending with *fewer* passing
+candidates than exon 35 despite being 33 nt longer. On design slack the order is
+**34 ≈ 35 > 23**, which combined with prevalence (35: 2.8%, 23: 2.4%, 34: 2.2% of
+small lesions) leaves **exon 35 in front**. Not decisive on its own, but it is a
+cross-exon-valid measure and it points the same way as prevalence.
+
 ### What this changes
 
 Jesse's framing was "amenable list, then umbrella trials, then rod-domain stop
