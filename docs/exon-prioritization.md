@@ -720,23 +720,64 @@ training, so these rankings are out-of-sample. Full tables in
 `/mnt/project-files/sequences/eskip/exon-leads.md`. **[S, this project's
 eSkip-Finder analysis]**
 
-**Exon 35 — two distinct hot sites, ~60 nt apart:**
+These superseded an earlier set, for a reason given below that matters more than
+the sequences do.
 
-| site | nt | ASO 5'→3' |
-|---|---|---|
-| `H35A(+81+100)` | 20 | `CCAACGTCTCCTTCTTGCCC` |
-| `H35A(+21+45)` | 25 | `ACTCTTCAGGTGCACCTTCTGTTTC` |
+| exon | site | nt | ASO 5'→3' |
+|---|---|---|---|
+| **35** | **`H35A(+93+112)`** | 20 | **`GTTTATCTTCCACCAACGTC`** |
+| **34** | **`H34A(+37+56)`** | 20 | **`CGCATCTTACGGGACAATTT`** |
 
-**Exon 34 — also two sites:**
+Both derived twice and independently — by the eSkip-Finder analysis and again
+here by reverse-complementing the stated coordinates out of `load_genome()` —
+agreeing character for character. **[C]**
 
-| site | nt | ASO 5'→3' |
-|---|---|---|
-| `H34A(+14+33)` | 20 | `GCATTTCTCCAACTGTTGCT` |
-| `H34A(+43+64)` | 22 | `TTTCCTTTCGCATCTTACGGGA` |
+**Exon 35's two-site structure survives the correction; exon 34's does not.**
+Exon 35's sites are `H35A(+81+110)` and `H35A(+19+48)`, 32 nt apart and
+non-overlapping. Exon 34's new lead `H34A(+37+56)` *overlaps its own former
+second site* `H34A(+43+64)` by 14 nt, so what looked like two independent
+opportunities is one region. **[C]**
+
+That widens exon 35's lead. Exon 34 remains a co-lead on pass rate, which is
+unchanged, but it is weaker on site independence — and site independence is the
+form of design slack that actually buys anything, since a fallback 14 nt away
+shares almost every liability with the lead.
+
+### Why the leads moved: the model is most confident where it is least informed
+
+Reconciling a candidate-count discrepancy between two threads — traced to one
+counting exonic windows only and the other including junction-spanning ones —
+prompted a re-run under the wider scope. That re-run **promoted wholly intronic
+windows past the donor site to the top of both exons.**
+
+The measurement database says that is miscalibration rather than discovery: **[S]**
+
+| window type | rows | oligomers | median skipping |
+|---|---|---|---|
+| ≥6 exonic bases | 94% of training | — | 12.7% |
+| wholly intronic | 97 | 30 | **2.9%** |
+| **beginning past the donor** | **3** | **2** | **0%, both** |
+
+Intronic targeting is sampled, and it is mostly bad. AT-rich intron flatters the
+GC and energy features, which is why the model reaches for it. And
+`distance_from_donor` is the model's single most important feature, so **it is
+most confident precisely where it has three measurements, both oligomers at
+zero**.
+
+A min/max range check would not have caught this, because the gap is *interior*
+to the observed range. The fix is a guard requiring at least six exonic bases —
+which keeps junction-spanning windows that still overlap the exon, as it must,
+since casimersen crosses the intron 44 acceptor junction and is approved. With
+the guard, exon 55's rank-2 candidate is `H55A(-1+20)`, an acceptor-spanning
+window of exactly the casimersen form: a better validation result than the
+exonic-only version gave. **[S]**
 
 Two separated sites per exon is design slack in the operational sense: if the
 lead fails on an off-target, immunogenicity or manufacturing axis, there is an
 independent site to fall back to rather than a shifted window on the same one.
+Note that exon 35's pass rate falls to 77% under the wider scope while its
+two-site structure holds — further reason to prefer site independence over pass
+rate as the measure. **[C]**
 
 **Caveat, from the analysis that produced them, and it should travel with the
 numbers.** The exon 55 validation — removing the exon and all 322 of its

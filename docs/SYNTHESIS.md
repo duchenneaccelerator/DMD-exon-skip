@@ -180,16 +180,30 @@ this repo's own reference:
 
 | exon | site | sequence 5'->3' |
 |---|---|---|
-| 35 | `H35A(+81+100)` | `CCAACGTCTCCTTCTTGCCC` |
-| 35 | `H35A(+21+45)` | `ACTCTTCAGGTGCACCTTCTGTTTC` |
-| 34 | `H34A(+14+33)` | `GCATTTCTCCAACTGTTGCT` |
-| 34 | `H34A(+43+64)` | `TTTCCTTTCGCATCTTACGGGA` |
+| 35 | `H35A(+93+112)` | `GTTTATCTTCCACCAACGTC` |
+| 34 | `H34A(+37+56)` | `CGCATCTTACGGGACAATTT` |
 
-Two sites roughly 60 nt apart in the same exon is the operationally useful
-form of design slack: an independent fallback, not a shifted window on the
-same site. All four were derived twice, independently, from this repo's
-reference and from the prioritization thread's, and agree character for
-character.
+Both derived twice, independently, from this repo's reference and from the
+prioritization thread's, and agree character for character.
+
+These replace an earlier set that was computed with exonic windows only. The
+re-run under the wider scope moved exon 34's lead, and exposed something worth
+more than the sequences: with junction windows allowed, the model promoted
+**wholly intronic windows past the donor** to the top of both exons. The
+database contradicts that — wholly intronic windows are 97 rows from 30
+oligomers at a median 2.9% skipping against 12.7% for windows with six or more
+exonic bases, and windows *beginning past the donor* have three measurements in
+the whole database, both oligomers at 0%. `distance_from_donor` is the model's
+most important feature, so it was most confident exactly where it was least
+informed, and a min/max range check misses it because the gap is interior to
+the observed range. Guarded now by requiring six exonic bases, which keeps
+acceptor-spanning windows of the casimersen form.
+
+Two separated sites in one exon is the operationally useful form of design
+slack: an independent fallback, not a shifted window on the same site. Exon 35
+has that — `H35A(+81+110)` and `H35A(+19+48)`, 32 nt apart. Exon 34 no longer
+does: its new lead overlaps its own former second site by 14 nt. Exon 34 stays
+a co-lead on pass rate and is weaker on site independence.
 
 **Corrections to the earlier arithmetic [E]:** rare exons are 0.05–1.8% of
 DMD, not >2%. The 450-patient figure implies a 15,000 US denominator; at a
