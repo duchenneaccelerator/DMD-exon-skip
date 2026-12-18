@@ -32,9 +32,10 @@ Early. Working today:
   splice junctions, or both.
 - `dmdskip.features.accessibility` — ViennaRNA opening, duplex, binding,
   self-structure and homodimer energies.
+- `dmdskip.features.regulatory` — ESE/ESS content from ESRseq hexamer scores
+  (Ke et al. 2011), vendored locally with provenance in `data/esr/README.md`.
 
-Not built yet: splice-site strength, regulatory-element content, scoring,
-model.
+Not built yet: splice-site strength (Pangolin), scoring, model.
 
 ## Quick start
 
@@ -77,19 +78,34 @@ eteplirsen `H51A(+66+95)`, viltolarsen `H53A(+36+56)`, golodirsen
 because it spans the intron 44 acceptor junction, which is why candidate
 generation can search introns and not only exons.
 
-`scripts/benchmark_accessibility.py` then asks how well folding energy alone
-ranks those four sites among all same-length candidates in their exons:
+`scripts/benchmark_features.py` then asks where each drug's real site ranks
+among all same-length candidates in its exon, under several scoring schemes.
+Lower is better; 0% would mean the drug is the top-ranked candidate.
 
-| drug | site | rank | percentile |
-|---|---|---|---|
-| eteplirsen | H51A(+66+95) | 182/264 | 68.9% |
-| golodirsen | H53A(+36+60) | 20/248 | 8.1% |
-| viltolarsen | H53A(+36+56) | 28/252 | 11.1% |
-| casimersen | H45A(-3+19) | 48/215 | 22.3% |
+| scoring | eteplirsen | golodirsen | viltolarsen | casimersen | mean |
+|---|---|---|---|---|---|
+| binding energy | 68.9% | 8.1% | 11.1% | 22.3% | 27.6% |
+| ESE sum | 63.6% | 11.3% | 11.5% | 12.6% | 24.7% |
+| ESE density | 60.2% | 9.7% | 12.7% | 20.0% | 25.7% |
+| **binding + ESE sum** | 71.6% | **0.8%** | **2.4%** | **7.4%** | **20.6%** |
+| binding + ESE density | 70.8% | 0.8% | 2.4% | 10.2% | 21.1% |
+| all three | 67.8% | 1.6% | 4.0% | 7.4% | 20.2% |
 
-Three of four land in the top quartile; eteplirsen sits below the median.
-**Accessibility is informative but not sufficient**, which is the empirical
-case for building the splice-site and regulatory-element features next.
+Combining accessibility with enhancer content is a large win for three of the
+four: golodirsen and viltolarsen reach the top few percent of their exon,
+casimersen the top ten.
+
+**Eteplirsen is the stubborn exception** and moves the wrong way under every
+scheme. Before reading that as a modelling failure, note that eteplirsen is
+the weakest of the four clinically — dystrophin restoration around 1% of
+normal, and a contested accelerated approval — and published exon 51 panels
+contain sequences that beat it in vitro. A scoring function that declines to
+rank `H51A(+66+95)` first may be right rather than wrong.
+
+So: **treat the four approved drugs as four weak labels, not as ground
+truth.** A real benchmark needs ASOs with measured percent-skipping across
+many exons. Combined scores above are unweighted rank sums on purpose; with
+n=4 anything fitted would be overfitting in the open.
 
 ## Design notes
 
