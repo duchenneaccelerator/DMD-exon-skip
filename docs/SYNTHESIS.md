@@ -182,12 +182,14 @@ this repo's own reference:
 |---|---|---|
 | 35 | `H35A(+81+100)` | `CCAACGTCTCCTTCTTGCCC` |
 | 35 | `H35A(+21+45)` | `ACTCTTCAGGTGCACCTTCTGTTTC` |
-| 34 | `H34A(+14+33)` | see `docs/exon-prioritization.md` |
-| 34 | `H34A(+43+64)` | see `docs/exon-prioritization.md` |
+| 34 | `H34A(+14+33)` | `GCATTTCTCCAACTGTTGCT` |
+| 34 | `H34A(+43+64)` | `TTTCCTTTCGCATCTTACGGGA` |
 
 Two sites roughly 60 nt apart in the same exon is the operationally useful
 form of design slack: an independent fallback, not a shifted window on the
-same site.
+same site. All four were derived twice, independently, from this repo's
+reference and from the prioritization thread's, and agree character for
+character.
 
 **Corrections to the earlier arithmetic [E]:** rare exons are 0.05–1.8% of
 DMD, not >2%. The 450-patient figure implies a 15,000 US denominator; at a
@@ -297,9 +299,12 @@ should beat any hand-weighted sum, and does.
 
 **Cross-exon claims move when the model moves.** Any statement comparing one
 exon to another that is built on the score will change when the scoring
-changes. Statements built on the design *filter* will not: when folding and
-splice terms were dropped from scoring, passing-candidate counts came back
-identical for all 21 exons checked. Prefer filter-based claims for anything
+changes. Statements built on the design *filter* will not. This is not a
+theoretical distinction — we watched it happen twice in one afternoon. The
+scoring function changed underneath a running analysis on two separate
+occasions, as folding and then splice terms were dropped, and the
+passing-candidate counts came back identical for all 21 exons both times
+while the rankings moved. Prefer filter-based claims for anything
 strategic. Which exon to target is decided by prevalence, domain biology and
 design slack — never by predicted efficiency, which is not comparable across
 exons.
