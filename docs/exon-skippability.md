@@ -19,6 +19,14 @@ from data that exists.
 | **B. How many good ASO target sites does this exon offer?** | **Yes**, in absolute, cross-exon-comparable units. This is what the table below ranks. |
 | **C. How much is skipping it worth therapeutically?** | **Yes** — prevalence, reading frame, protein domain. Ranked separately in `docs/exon-prioritization.md`. |
 
+**One fact about the evidence belongs at the top, not in a methods note.** The
+commonest cell type across the whole measurement database is **RD cells, a
+rhabdomyosarcoma line, at 2,199 of 5,021 usable rows** — not muscle, and not
+patient-derived. Almost nothing here was measured in patient cells, almost
+nothing by digital PCR, and all of it in vitro. Every correlation in this
+document is a correlation about how oligos behave in transfected immortalised
+cells, mostly reported in patent filings. **[computed]**
+
 The table in `data/predictions/exon_skippability.tsv` answers **B**. It is a
 designability ranking. Read it as *"this exon offers many good places to aim"*,
 never as *"this exon will skip well"*.
@@ -61,10 +69,22 @@ rates are comparable between exons.
 | **R4** | GC fraction ≥ 0.45 | **Our calibration**, consistent with the 2009 finding. |
 | **R5** | ESE density ≥ 0.40 (ESRseq enhancer hexamer fraction) | Hexamer scores from [Ke et al. 2011, Genome Res 21:1360, PMID 21659425](https://pubmed.ncbi.nlm.nih.gov/21659425/). Direction published: Aartsma-Rus 2009 found effective AONs enriched for predicted ESEs. The 0.40 cut point is **ours**. |
 
-**One published detail we have not used, and should.** In that 2009 retrospective,
-predicted binding sites for the SR protein **Tra2β were enriched in the INEFFECTIVE
-AONs** — the opposite direction to every other ESE class. Our ESE term pools all
-enhancer hexamers and cannot see that. **[sourced]**
+**One published detail we had not used — now tested, and it does not reproduce.**
+In that 2009 retrospective, predicted binding sites for the SR protein **Tra2β were
+enriched in the INEFFECTIVE AONs**, the opposite direction to every other ESE class.
+**[sourced]** Since our ESE term pools all enhancer hexamers into one number, a class
+carrying the opposite sign would be invisible to it, and a site rich in Tra2β motifs
+would look good to us and behave badly. `scripts/test_tra2beta.py` counts the
+CLIP-derived Tra2β motifs of [Grellscheid et al. 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3240583)
+— AGAAGA, core AGAA, essential GAA — on the target strand, inside the same matched
+blocks. Every one comes out **positive**, not negative: AGAAGA +0.047, AGAA +0.107,
+GAAG +0.028, GAA +0.087, against +0.157 for our own pooled ESE density. **[computed]**
+Two caveats keep this from closing the question. The full AGAAGA consensus appears in
+only 40 of 2,751 sites, so the specific motif is badly underpowered; and AGAA and GAA
+correlate with our pooled ESE term at +0.462 and +0.501, so they are substantially the
+same signal. A clean test needs ESEfinder's Tra2β position weight matrix, which is what
+the 2009 paper used and which we do not have. On the evidence we can bring, **there is
+no sign that Tra2β motifs mark bad target sites.**
 
 A window meeting all five is a **high-quality site**.
 
@@ -537,6 +557,7 @@ python scripts/test_intron_architecture.py --measurements DIR       # §4c numbe
 python scripts/peak_skipping_index.py --measurements DIR \
     --out data/predictions/exon_peak_skipping.tsv                   # §4d numbers
 python scripts/describe_measurement_provenance.py --measurements DIR  # §4e numbers
+python scripts/test_tra2beta.py --measurements DIR                  # the Tra2β test
 ```
 
 `DIR` is the directory holding the eSkip-Finder export. That export is **not** in
