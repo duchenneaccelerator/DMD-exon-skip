@@ -50,23 +50,50 @@ rates are comparable between exons.
 
 ### The five rules
 
-| | Rule | Evidence |
+| | Rule | Where the clause comes from |
 |---|---|---|
-| **R1** | Design filter: GC 0.30–0.70, no G-quadruplex motif, no homopolymer run > 4, self-structure ΔG > −8 kcal/mol | Bounds set so all four approved drugs pass. **[sourced]** |
-| **R2** | At least 6 exonic bases in the window | Guards a known model failure (§5). Acceptor-crossing windows kept: casimersen crosses one. **[computed]** |
-| **R3** | Window starts in the acceptor zone — from 10 nt upstream of the acceptor to 20% into the exon | Calibrated below. **[computed]** |
-| **R4** | GC fraction ≥ 0.45 | Calibrated below. **[computed]** |
-| **R5** | ESE density ≥ 0.40 (ESRseq enhancer hexamer fraction, Ke et al. 2011) | Calibrated below. **[computed]** |
+| **R1a** | GC fraction 0.30–0.70 | **Ours.** Direction published: GC was significantly higher in the 104 effective of 156 dystrophin AONs than in the 52 ineffective ([Aartsma-Rus et al. 2009, Mol Ther 17:548, PMC2835096, PMID 18813282](https://pmc.ncbi.nlm.nih.gov/articles/PMC2835096/)). Bounds are ours, set so all four approved drugs pass (they span 0.43–0.57). Goossens 2023 used a tighter 0.40–0.60. |
+| **R1b** | No G-quadruplex motif (no run of 4+ G) | Standard oligonucleotide hygiene, **not** a DMD-specific published threshold. G-runs of four or more can form quadruplexes that aggregate and bind protein non-specifically. Goossens 2023 used a stricter rule: no run of 3+ G or C. |
+| **R1c** | No homopolymer run > 4 | Same basis; **ours** by calibration against the approved drugs, whose longest run is 3. |
+| **R1d** | Self-structure ΔG > −8 kcal/mol | **Ours.** Direction published in the same 2009 retrospective, where AON–AON binding energies separated effective from ineffective. The cut-off is ours. |
+| **R2** | At least 6 exonic bases | **Ours**, from our own failure analysis (§5). Acceptor-crossing windows kept: casimersen crosses one. |
+| **R3** | Window starts between 10 nt upstream of the acceptor and 20% into the exon | **Direction published twice, cut point ours.** Aartsma-Rus 2009: effective AONs significantly closer to the acceptor splice site. Goossens et al. 2023 (RNA Biol 20:1, PMC10481881): every position regression slope negative toward the 5′ end, in a different lab, chemistry and assay. |
+| **R4** | GC fraction ≥ 0.45 | **Our calibration**, consistent with the 2009 finding. |
+| **R5** | ESE density ≥ 0.40 (ESRseq enhancer hexamer fraction) | Hexamer scores from [Ke et al. 2011, Genome Res 21:1360, PMID 21659425](https://pubmed.ncbi.nlm.nih.gov/21659425/). Direction published: Aartsma-Rus 2009 found effective AONs enriched for predicted ESEs. The 0.40 cut point is **ours**. |
+
+**One published detail we have not used, and should.** In that 2009 retrospective,
+predicted binding sites for the SR protein **Tra2β were enriched in the INEFFECTIVE
+AONs** — the opposite direction to every other ESE class. Our ESE term pools all
+enhancer hexamers and cannot see that. **[sourced]**
 
 A window meeting all five is a **high-quality site**.
 
 ### How R3–R5 were calibrated
 
-4,084 usable human measurements with features, reduced to **2,044 inside matched
-blocks** of (source, exon, chemistry, oligo length, concentration, delivery, cell
-type). Response = each measurement's normalised rank within its own block,
-0 to 1; above 0.5 means it beat its own block-mates. Blocking on source is not
-optional, for the reason in §1.
+The measurements come from the eSkip-Finder export, 9,064 cleaned rows, reduced in
+three stated steps rather than for convenience **[computed]**:
+
+| Step | Rows left | What is dropped and why |
+|---|---|---|
+| Cleaned export | 9,064 | |
+| Usable as a numeric percent | 5,021 | 1,624 report no standard measurement type; 781 have a non-numeric value ("strong skipping", "faint"); 551 contain non-nucleotide characters in the sequence; 459 name more than one target exon; 331 report something other than percent skipping; 260 are cocktails; 28 are in vivo; 9 are linked oligos |
+| Oligomer located in our own reference | 4,084 | 937 rows / 421 distinct oligos whose sequence does not occur within 200 nt of the exon they claim to target. Four were checked against the whole 2.2 Mb human DMD gene and appear nowhere in it, so they are another species (most likely mouse) or carry transcription errors from the patent text |
+| Inside a matched block of ≥ 4 | 2,044 | see below |
+
+**A block is one experiment:** same filing, exon, chemistry, oligo length,
+concentration, delivery method and cell type. Inside a block the only thing that
+differs between rows is which oligomer was used, so the comparison is fair. There
+are 1,685 blocks; **1,019 hold a single measurement** and carry no comparison at
+all, and **220 hold four or more**, which is where the 2,044 rows live.
+
+**Normalised rank within its own block:** sort a block's measurements worst to
+best and score them 0 to 1. A measurement at 0.8 beat 80% of the oligos tested
+beside it, under identical conditions, by the same people. A percentage in one
+filing is never compared to a percentage in another.
+
+**What the reduction costs:** the surviving rows lean toward exons somebody tested
+in panels, which means the hotspot exons. It is a deliberate trade — pooling all
+5,021 usable rows would measure who wrote the patent rather than what the oligo does.
 
 **R3 — position of the window start, as a fraction of exon length** [computed]
 
@@ -116,6 +143,15 @@ advantage over a 61 nt one. **Fallback blocks** counts *non-overlapping*
 high-quality regions anywhere in the exon: a fallback oligo 14 nt from the lead
 shares nearly every liability with it, so separated blocks are the design slack
 that actually buys anything.
+
+**What HQ rate counts, in full:** take every window in the exon that starts in the
+acceptor zone and passes the design filter — the `acceptor_zone_windows` column —
+then count how many of those also clear the GC and ESE thresholds, which is
+`hq_zone_sites`. The rate is the second divided by the first. Exon 60's 0.878 means
+172 of its 196 acceptor-zone windows are high-quality sites; exon 51's 0.018 means 5
+of 234 are. It is a **hit rate, not a score**, and it answers one question: if you
+aim where oligos work best in this exon, how much of what you find there is worth
+synthesising?
 
 Top 20 of 79 **[computed]**:
 
@@ -176,6 +212,18 @@ carried by position along the gene, not by the index. For scale, the two
 confounds in the same comparison are rho **+0.689** for exon number and
 **−0.474** for measurement count: how much the field has studied an exon moves
 the apparent response far more than anything we compute.
+
+**What controlling for exon number means.** Exon number is the exon's position along
+the gene, 1 to 79, and here it is a **covariate**: a third variable that moves with
+both quantities of interest. It stands in for several real things at once — which
+protein domain the exon encodes, whether it sits in the deletion hotspot (exons
+44–55), how much commercial attention it has had, and which era of oligo chemistry
+was used on it. Measured skipping rises along the gene at +0.689, and our index also
+drifts up along the gene at +0.210, so the two share a trend without either causing
+the other. Controlling for it asks the question again *within* position: among exons
+at a similar point in the gene, does a higher index still go with better measured
+skipping? **+0.145 becomes −0.036, which is zero.** Every apparent bit of agreement
+was both quantities drifting the same way along the gene. **[computed]**
 
 What the **−0.474** means in plain words: for each exon, count how many
 measurements of it exist in the database, and separately take its average
@@ -329,6 +377,88 @@ note on each:
 
 ---
 
+## 4d. Should skippability just be the peak skipping for that exon?
+
+It is the obvious index, so we built it rather than argued about it:
+`scripts/peak_skipping_index.py` ranks the 77 exons with any usable human
+measurement by the highest skipping percentage ever reported, and writes
+`data/predictions/exon_peak_skipping.tsv` with an evidence column. Three things
+then decide whether that number means anything. **[computed]**
+
+**It partly measures how often an exon has been tried.** The maximum of N draws
+rises with N whatever the biology. Peak correlates with number of measurements at
+**+0.305**, with distinct oligomers at **+0.296**, with distinct reporting sources
+at **+0.297**. Exon 45 has 251 oligomers on record; exon 35 has 3.
+
+**It saturates at the top and is anecdotal at the bottom.** Eight exons report a
+peak of exactly 100.0%, so the index cannot separate them at all:
+
+| Exon | Measurements | Oligomers | Sources |
+|---|---|---|---|
+| 36 | 6 | 3 | 2 |
+| 74 | 17 | 5 | 5 |
+| 43 | 91 | 37 | 10 |
+| 46 | 114 | 51 | 16 |
+| 51 | 632 | 100 | 22 |
+| 53 | 746 | 167 | 26 |
+| 45 | 1,024 | 251 | 33 |
+| 44 | 1,036 | 182 | 20 |
+
+Exon 36 at "100%" on three oligomers from two filings is not the same measurement
+as exon 44 at 100% on 182 oligomers from twenty, and a reported 100% is a band read
+off a gel in a patent, not a calibrated number. At the other end five exons have a
+peak of 0% and would rank as unskippable: 20, 21, 65, 68, 70. Exon 65 rests on two
+measurements from one oligomer; exon 21 on six from one oligomer. Nobody skipped
+them because almost nobody tried. **One deserves to be taken seriously anyway:**
+Goossens et al. independently found no skipping for exon 65 with their own matched
+PMOs, so two independent sources now agree on that exon.
+
+**Most exons cannot support it.** Requiring ≥ 5 distinct oligomers from ≥ 3
+independent sources leaves **30 of 79 exons**. For the other 49 a peak is one
+person's best result.
+
+**And the two indices measure unrelated things:** peak against designability scores
+**+0.033** over 76 exons, **−0.043** on the 30 well-evidenced ones. That is not a
+contradiction to resolve. Peak answers "has anyone managed it here yet",
+designability answers "how many places are there to aim", and neither answers "will
+this exon skip well".
+
+---
+
+## 4e. Where the data comes from
+
+**105 distinct reporting sources.** The ten largest account for **49% of all rows**,
+and every one is a patent filing **[computed]**:
+
+| Rows | Oligomers | Exons | Date | Filed by |
+|---|---|---|---|---|
+| 719 | 616 | 13 | 2009-10-23 | Sarepta Therapeutics |
+| 517 | 444 | 64 | 2019-08-29 | University of Western Australia |
+| 508 | 446 | 64 | 2012-10-25 | University of Western Australia |
+| 448 | 423 | 7 | 2021-01-07 | not stated |
+| 413 | 200 | 43 | 2016-09-23 | University of Western Australia |
+| 405 | 86 | 1 | 2017-09-06 | Nippon Shinyaku / NCNP |
+| 381 | 52 | 1 | 2019-12-19 | Sarepta Therapeutics |
+| 363 | 100 | 4 | 2022-06-02 | not stated |
+| 350 | 101 | 4 | 2020-07-30 | Nippon Shinyaku |
+| 340 | 96 | 4 | 2017-05-08 | Nippon Shinyaku / NCNP |
+
+Full table, one row per source with exon coverage and assay conditions:
+`data/predictions/measurement_provenance.tsv`, from
+`scripts/describe_measurement_provenance.py`. Aggregate counts only; the export
+itself stays out of this repository.
+
+**What kind of experiment produced the 5,021 usable rows** **[computed]**:
+chemistry PMO 2,507 / 2′-OMe 1,753 / modified PMO 375 / conjugated PMO 260 /
+modified 2′-OMe 68. Delivery transfection 2,000 / electroporation 1,828 /
+unspecified 1,064 / naked 129. All in vitro; the 28 in vivo rows were excluded.
+The commonest cell type by a wide margin is **RD cells**, a rhabdomyosarcoma line,
+at 2,199 rows, then healthy human myoblasts and primary myoblast cultures from
+muscle biopsies. Almost nothing was measured in patient-derived cells, and almost
+nothing by digital PCR.
+
+---
+
 ## 5. Three rankers, and they disagree
 
 This is the honest state of the project and the thing a reviewer should press on.
@@ -404,6 +534,9 @@ python scripts/calibrate_skippability_rules.py --measurements DIR   # §2 tables
 python scripts/build_exon_skippability.py                           # the ranking, ~80 s
 python scripts/validate_exon_skippability.py --measurements DIR     # §4 numbers
 python scripts/test_intron_architecture.py --measurements DIR       # §4c numbers
+python scripts/peak_skipping_index.py --measurements DIR \
+    --out data/predictions/exon_peak_skipping.tsv                   # §4d numbers
+python scripts/describe_measurement_provenance.py --measurements DIR  # §4e numbers
 ```
 
 `DIR` is the directory holding the eSkip-Finder export. That export is **not** in
@@ -412,3 +545,62 @@ statistics here are.
 
 Prevalence figures referenced in §1 come from Leckie, Zia & Yokota 2024,
 *Genes* 15:1489 (UMD-DMD, N = 1,717). **[sourced]**
+
+---
+
+## 8. Glossary
+
+For a reader who knows the biology but not this project's shorthand.
+
+**Acceptor and donor.** An intron is removed at two ends. The **donor** (5′ splice
+site) is where the exon ends and the intron begins, marked by a near-invariant GT.
+The **acceptor** (3′ splice site) is where the intron ends and the next exon begins,
+marked by AG, preceded by a polypyrimidine tract and a branch point. Acceptor and
+intron are not alternatives: the acceptor is the junction at the intron's downstream
+end. **Splice site strength** is how closely a site matches the consensus the
+spliceosome recognises; weak sites are recognised less reliably, which is in
+principle what makes an exon skippable.
+
+**Why "50 bp into each intron".** Candidate windows here run from 30 nt inside the
+upstream intron to 30 nt inside the downstream one, so that junction-crossing
+windows exist at all. Casimersen, an approved drug, starts 3 nt before its exon and
+binds across the acceptor junction; an exon-only search would never have proposed
+it. "50 bp" is the same point with a rounder number. It is a search boundary, not a
+target: R2 then requires ≥ 6 exonic bases, because wholly intronic windows have
+three measurements in the whole database and both molecules gave 0%.
+
+**Duplex, and duplex binding energy.** The oligo is single-stranded and binds its
+target by Watson–Crick pairing; the two strands together are a **duplex**. The
+duplex binding energy is the free energy released when they pair, more negative
+being tighter. It correlates with GC content at **−0.993**, because G–C pairs have
+three hydrogen bonds and A–T have two, so in practice it is base composition in a
+thermodynamic coat.
+
+**RNA folding accessibility.** Pre-mRNA folds back on itself into hairpins and
+loops. The premise behind most ASO design tools is that an oligo cannot bind a site
+already paired inside a hairpin, so the energy needed to open the site should
+predict efficacy. Measured four times — ViennaRNA, OligoWalk, our own fitted model —
+it correlates with skipping at zero. The likely reason is that folding is computed
+on a static sequence, while the real pre-mRNA is being transcribed, coated in
+protein and spliced as it goes.
+
+**Pangolin.** A deep-learning splice-site predictor: given genomic sequence it
+returns, per position, the probability of use as a splice site. Added here because
+weak splice sites ought to mean skippable exons; as a per-oligo feature it scores
+**−0.005** against measured skipping. Kept only because, run on our reference, it
+independently recovers exon 51's true boundaries and so cross-checks our annotation.
+
+**ESE and ESE density.** Exonic splicing enhancers are short sequences inside an exon
+that SR proteins bind to tell the spliceosome "this is an exon, include it". Blocking
+them with an oligo is the mechanism these drugs work by. ESE density is the fraction
+of 6-base windows in a target site scoring as enhancers in the ESRseq table of
+Ke et al. 2011.
+
+**Spearman correlation (rho).** A number from −1 to +1 for how well two quantities
+agree in rank order, not in value. Used throughout because our scores are ordinal:
+they say which site is better, never by how much.
+
+**R² on held-out exons.** How much of the variation a model explains on data it never
+saw. Zero means no better than always guessing the average; negative means worse than
+that, which is what every feature set achieves when asked to predict a new exon's
+absolute skipping percentage.
