@@ -177,6 +177,19 @@ confounds in the same comparison are rho **+0.689** for exon number and
 **−0.474** for measurement count: how much the field has studied an exon moves
 the apparent response far more than anything we compute.
 
+What the **−0.474** means in plain words: for each exon, count how many
+measurements of it exist in the database, and separately take its average
+measured skipping rank. Those two numbers move in opposite directions. The exons
+the field has studied hardest — exon 51 with 606 measurements, exon 53 with 741,
+exon 45 with 676 — sit in the middle of the measured range, while exons with
+five measurements apiece land at the extremes, mostly high. That is not biology.
+A heavily tested exon has been tested with every oligo someone could think of,
+good and bad, so its average is dragged toward the middle; a barely tested exon
+is represented by whichever few oligos someone bothered to publish, which are
+usually the ones that worked. So the loudest pattern in the measured data is how
+much attention an exon has received, and any cross-exon signal has to be larger
+than that to be believed. Ours is not. **[computed]**
+
 **The index is a genuinely new axis, not a repackaged one.** rho vs exon length
 **+0.008**, vs the existing design-filter pass rate **+0.084**, vs exon number
 **+0.210**. **[computed]**
@@ -202,6 +215,117 @@ contain sequences that beat it in vitro. A scoring function that declines to
 rank its site first may be right. Tuning the thresholds until n = 4 drugs all
 pass would be overfitting in the open — a trap this project has already fallen
 into once, with Pangolin.
+
+---
+
+## 4b. What each ranker was trained on, in plain terms
+
+Three different bodies of evidence sit behind the three orderings, and they are
+not interchangeable.
+
+**The measurement database (eSkip-Finder export).** One row is one reported
+number: this oligo, against this exon, in this chemistry, at this concentration,
+delivered this way, into these cells, gave this percentage of skipped transcript.
+9,064 rows in all, of which 4,084 are usable human measurements that we can also
+attach sequence features to, covering 1,269 distinct oligomers across 77 exons.
+The rows come overwhelmingly from **patent filings** — Nippon Shinyaku, Sarepta,
+the University of Western Australia, Leiden — not from a standard assay run by
+one group. **[sourced]**
+
+What that data cannot see, and why it limits everything downstream:
+
+- **It has no common yardstick.** Each filing measured skipping its own way, in
+  its own cells, with its own PCR and its own definition of percent. The same
+  molecule, golodirsen, appears at 0.1% in one filing and 90.5% in another. The
+  filing a row came from explains more of the variation than anything about the
+  sequence.
+- **It is not a survey, it is a record of what people tried.** Exon 45 has 251
+  oligomers tested, exon 35 has 3, and 49 of 79 exons have fewer than ten
+  measurements. Nothing was sampled; the hotspot exons are over-represented
+  because they are commercially valuable.
+- **Negative results are mostly missing.** Patents describe what worked.
+- **Round numbers recur.** Values of exactly 25.0 and 30.0 appear 155 times,
+  which looks like figures read off a gel rather than measured.
+
+**Ranker 1, the committed heuristic**, is not trained at all. It is three rules
+added together with equal weight, and the only thing it was ever checked against
+is the four approved drugs. Four molecules are four data points.
+
+**Ranker 2, the fitted model**, is trained on 3,587 of those measurements, 717
+oligomers across 32 exons, with a separate offset fitted for each reporting
+source during training and set to zero when predicting, so that the model is
+forced to learn sequence rather than authorship. It is held out **by exon**: all
+measurements of a test exon are removed, because panels walk one exon in
+overlapping windows and holding out individual oligos would leak.
+
+**Ranker 3, the rules in this document**, uses the same measurements but takes
+only cut points from them — where does skipping get better as GC rises, as the
+window moves toward the acceptor, as ESE density rises. A cut point survives the
+per-source distortion better than a fitted coefficient, which is why it can be
+applied across exons at all.
+
+---
+
+## 4c. Is anything else known to predict skippability?
+
+Yes, one thing, with real experimental support, and we had not used it.
+
+**Goossens et al. 2023** (*RNA Biology* 20:1, doi:10.1080/15476286.2023.2254041,
+PMC10481881, open access) tested 153 PMOs of deliberately matched physical
+properties — matched length, GC, melting temperature and predicted secondary
+structure — across 24 DMD exons, in human muscle cells, in one lab, by one
+protocol. That is the protocol-matched panel section 6 of this document asks
+for, and it already exists. **[sourced]**
+
+Their finding: an out-of-frame exon whose **upstream intron is retained in the
+transcript longer** — a "slow" intron, from the DMD splicing-order map in
+Gazzoli et al. 2016, which showed that roughly 40% of DMD introns are removed
+out of order — is skipped more efficiently than one preceded by a fast intron.
+The downstream intron showed no effect. They also found that oligos nearer the
+exon's 5' end skip better, with every regression slope negative, which is an
+independent replication of our R3 from a different lab, a different chemistry
+and a different assay. Their design filter (GC 40–60%, no runs of three or more
+G/C) is close to our R1 and R4, arrived at independently. **[sourced]**
+
+We tested what we could against our own data, by
+`scripts/test_intron_architecture.py`:
+
+| Test | Result | Verdict |
+|---|---|---|
+| Their Figure 1 classes vs our measured response | slow 0.650, fast 0.556, Mann-Whitney U = 9 of 15 | Direction agrees, three exons a side, no power **[computed]** |
+| Their full exon set pooled | slow 0.484, fast 0.575, U = 11 of 36 | Direction reverses **[computed]** |
+| Flanking intron length, all 49 measured exons | rho −0.368, −0.461 controlling for exon number | Looks like the strongest cross-exon signal we have **[computed]** |
+| The same, on the 27 better-measured exons | rho **+0.183** | Sign flips. Not a finding. **[computed]** |
+
+Intron length is only a proxy for retention time, and a poor one: the longest
+introns in the gene flank the deletion hotspot, which is also where nearly all
+the measurements are (rho +0.421 between upstream intron length and measurement
+count). Our database cannot settle this, in either direction.
+
+**The cheapest useful thing anyone could do with this project right now is ask
+Goossens and Aartsma-Rus for their raw data.** The paper states that it is
+available on request to the corresponding author. 153 oligos, matched
+properties, 24 exons, one protocol: that is a cross-exon training set with no
+source confound, which is the single thing missing from everything above. It
+would test their intron-speed claim properly, test our five rules out of sample,
+and arbitrate between the three rankers.
+
+Other mechanisms in the literature that we have **not** tested, with an honest
+note on each:
+
+- **Exon definition and intron length thresholds.** Short introns are spliced by
+  intron definition, long ones by exon definition, with the boundary around
+  200–250 nt. Nearly every DMD intron is far above that, so the mechanism
+  probably does not discriminate between DMD exons. Testable with what we hold;
+  low expected value.
+- **Transcription elongation rate and nucleosome positioning.** Slower
+  polymerase changes splice-site competition. DMD takes about 16 hours to
+  transcribe. Needs nascent-transcript data in muscle that we do not have.
+- **Epigenetic marks, particularly H3K36me3**, reported to correlate with exon
+  skipping genome-wide. Needs muscle ChIP-seq; a real possibility, but a
+  different project.
+- **SR and hnRNP binding site density beyond ESRseq hexamers.** Testable with
+  what we hold, but our ESE term already carries much of this and overlaps GC.
 
 ---
 
@@ -279,6 +403,7 @@ python scripts/build_sequences.py        # NG_012232 genomic sequence (2.2 MB, g
 python scripts/calibrate_skippability_rules.py --measurements DIR   # §2 tables
 python scripts/build_exon_skippability.py                           # the ranking, ~80 s
 python scripts/validate_exon_skippability.py --measurements DIR     # §4 numbers
+python scripts/test_intron_architecture.py --measurements DIR       # §4c numbers
 ```
 
 `DIR` is the directory holding the eSkip-Finder export. That export is **not** in
