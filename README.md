@@ -147,10 +147,14 @@ scripts/
   benchmark_features.py               feature families vs approved drugs
   export_features_for_measurements.py features keyed on aso_id
   umd_dmd_table1.py                   UMD-DMD prevalence parsing
+  build_provenance.py                 the source registry
+  build_eskip_source_table.py         per-document bibliography of the corpus
 
 docs/
   SYNTHESIS.md            start here
   exon-prioritization.md  which exons to target first, and why
+  data-provenance.md      where every number comes from, and what may be
+                          compared with what
 
 data/
   reference/              DMD transcript and genomic references
@@ -158,6 +162,8 @@ data/
   validation/             known-ASO set and the OligoWalk benchmark
   prevalence/             UMD-DMD mutation prevalence
   predictions/            ranked candidates for all 79 exons
+  provenance/             one row per source, and the 105 documents behind
+                          the measurement corpus
 ```
 
 ## Design notes

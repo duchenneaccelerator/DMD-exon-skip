@@ -5,6 +5,10 @@ A topline synthesis across four workstreams, 18 December 2026.
 Tags: **[S]** sourced from literature or patents · **[C]** computed in this
 repository · **[E]** estimate with stated assumptions.
 
+Where each of these numbers comes from, what assay produced it, and which numbers
+may be compared with which: **[docs/data-provenance.md](data-provenance.md)**, over
+the machine-generated tables in `data/provenance/`.
+
 **The honest state of things: we have a shortlist worth testing, not a
 predictor worth trusting.** Every negative result below is kept intact,
 because most of them cost us a feature we expected to work.
