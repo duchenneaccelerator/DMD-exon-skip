@@ -197,7 +197,7 @@ alone, and each reproduces its published coordinate name exactly:
 | casimersen | 45 | `H45A(-3+19)` | 8 of 1,067 | 8 of 685 |
 | golodirsen | 53 | `H53A(+36+60)` | 18 of 1,247 | 18 of 1,003 |
 | viltolarsen | 53 | `H53A(+36+56)` | 27 of 1,247 | 27 of 1,003 |
-| eteplirsen | 51 | `H51A(+66+95)` | 860 of 1,352 | 845 of 1,144 |
+| eteplirsen | 51 | `H51A(+66+95)` | 857 of 1,352 | 842 of 1,144 |
 
 Reproducing those four names validates the exon spans, record orientation,
 sense/antisense convention and exon-relative numbering in one go.

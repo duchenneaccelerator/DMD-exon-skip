@@ -75,8 +75,8 @@ under the heuristic:
 | exon | documented lead | rank under the heuristic |
 |---|---|---|
 | 35 | `H35A(+93+112)` | 295 of 959 passing candidates |
-| 34 | `H34A(+37+56)` | 342 of 931 |
-| 55 | `H55A(-1+20)` | 72 of 1,010 |
+| 34 | `H34A(+37+56)` | 341 of 931 |
+| 55 | `H55A(-1+20)` | 73 of 1,010 |
 
 All three pass the design filter; none is anywhere near the heuristic's top 25.
 The two rankers are not variations on one ordering, and a table showing only
