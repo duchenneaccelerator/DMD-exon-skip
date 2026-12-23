@@ -50,10 +50,13 @@ all written to hold to them.
    on the available data will not fix that: predicting an absolute percentage
    has negative R² on held-out exons for every feature set tried.
 2. **Reported skipping is not comparable across filings.** The same molecule
-   is reported from 0.06% to 90.50% depending on who filed the patent — a
-   per-source offset larger than any sequence feature measured here.
-   Everything downstream blocks on `(source, exon, chemistry, length,
-   concentration, delivery, cell type)` for that reason.
+   is reported from 0.06% to 90.50% across the documents that report it — a
+   spread larger than any sequence feature measured here. Which document a row
+   came from and what conditions it records explain the *same* variance and
+   cannot be separated, so this is not evidence that applicants flatter their
+   own molecules; it is a reason to compare nothing across filings. Everything
+   downstream blocks on `(source, exon, chemistry, length, concentration,
+   delivery, cell type)`.
 3. **Check the evidence before trusting a rank.** Four exons hold about two
    thirds of all usable measurements; 46 of the covered exons have fewer than
    ten, and our own lead exons 35 and 34 have five and nine.

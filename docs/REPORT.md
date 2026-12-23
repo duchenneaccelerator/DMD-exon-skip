@@ -49,7 +49,7 @@ measurements between them.
    - [3.4 Length, and the trap it set](#34-length-and-the-trap-it-set)
 4. [Where the data comes from](#4-where-the-data-comes-from)
    - [4.1 One source of twenty-three](#41-one-source-of-twenty-three)
-   - [4.2 The authorship effect](#42-the-authorship-effect)
+   - [4.2 The source effect, and what it is not](#42-the-source-effect-and-what-it-is-not)
    - [4.3 Coverage](#43-coverage)
    - [4.4 Blocking, and what it costs](#44-blocking-and-what-it-costs)
    - [4.5 The derived tables committed to this repository](#45-the-derived-tables-committed-to-this-repository)
@@ -402,7 +402,7 @@ Avidity 63. Two commercial rivals supply over half the corpus — the same two
 parties who litigated *Nippon Shinyaku v. Sarepta* to a $115.2M verdict in
 December 2024 [S].
 
-### 4.2 The authorship effect
+### 4.2 The source effect, and what it is not
 
 ![Golodirsen, a single fixed 25-mer, as reported by seven separate patent filings. Nippon Shinyaku's filings put its median at 86.9 percent and Sarepta's own originating filing at 85.1 percent with a range of 59.9 to 90.5. Prosensa puts it at 23.3 percent. Sarepta's two later filings, where it is the comparator, put it at 5.9 and 5.3 percent. BioMarin puts it at 0.10 percent with a range of 0.06 to 0.21.](figures/source-effect.svg)
 
@@ -410,18 +410,46 @@ December 2024 [S].
 dot is that filing's median and the bar its full reported range. [C] from
 `data/eskip/source_effect.tsv`.
 
-Note the pattern *inside Sarepta's own filings*: 60–90% when golodirsen is the
-invention, 1–26% when it is the thing being beaten. That internal flip is the
-cleanest evidence that this is an authorship effect and not a condition effect.
-Viltolarsen shows the mirror image.
+A spread of nearly four orders of magnitude for the same twenty-five bases,
+larger than every sequence feature in Figure 1 put together. **Which document a
+row came from is the single most informative column in the corpus**, and that
+is why every correlation in this report is computed inside blocks that hold it
+fixed.
 
-A spread of nearly four orders of magnitude for the same twenty-five bases. It
-is larger than every sequence feature in Figure 1 put together. Three
-consequences follow and none is optional:
+**What this figure does *not* show is that patent applicants flatter their own
+molecules.** This report said so in an earlier version and it was not supported.
+Within an exon, the reporting document absorbs R² 0.250 and the recorded
+conditions — chemistry, delivery, cell type — absorb **the same 0.250**; together
+they reach only 0.555, so each adds about 0.03 over the other [C]. They are
+effectively one column. The 0.06% end of this figure is BioMarin's 2'-OMe in
+myoblasts at 0.8 µM; the 85% end is Sarepta's PMO in RD cells at 25 µM. Nothing
+in the data separates "who wrote it" from "what they did", and the corpus
+records no assay and no time point at all, so a large part of what the source
+column stands for is simply unrecorded method.
 
-1. Every correlation in this report is computed **inside blocks that hold the
-   source fixed**. Pooling absolute percentages across filings measures patent
-   authorship.
+Two findings from reading the original filings sharpen this further
+([`eskip-source-audit.md`](eskip-source-audit.md)) [S]:
+
+- **The 59.9–90.5% arm of this figure is attributed to a molecule its filing
+  never tested.** In US 2014/0315977 A1 golodirsen is SEQ ID NO: 14 and appears
+  only in claim and embodiment lists; Example 1's panel and the legends of
+  FIGS 2–5 name other sequences, and the best curve belongs to a 28-mer,
+  `H53A(+33+60)`. The same rows record electroporation, which the filing does
+  not state.
+- **Within one source, the same oligo is reported twice at 50% and at 5%**
+  (US 9,078,911 B2, Table 4, `HE51(+68+95)`; both rows are in the corpus). That
+  is a ten-fold spread with the author, the exon, the chemistry and the cell
+  type all held constant — larger than most effects we model.
+
+So read the figure as: **absolute percentages in this corpus are not comparable
+across rows that differ in source, and the source column cannot be decomposed
+into intent versus method.** Keep the blocking; drop the story.
+
+Three consequences follow, and none of them depends on which reading is right:
+
+1. Every correlation here is computed **inside blocks that hold the source
+   fixed**, with chemistry, length, concentration, delivery and cell type fixed
+   too. Pooling absolute percentages across filings measures the filing.
 2. The fitted model has **negative R² on held-out exons** for every feature set
    tried (−0.047 to −0.091) [C]. There is no stable absolute scale to learn, and
    no further modelling on this corpus will create one.
@@ -458,10 +486,14 @@ A bookkeeping note kept rather than smoothed: the committed counts table totals
 has not been chased down. It changes nothing above, but it should not be hidden
 by quoting whichever figure is convenient.
 
-Effort, not biology, drives these counts. That is why "best observed skipping
-per exon" measures research attention rather than skippability, and why no
-cross-exon ranking can be read off this corpus — a point tested directly and
-rejected ([§6](#6-where-the-model-is-wrong)).
+Effort, not biology, drives these *counts*: exon 45 has a thousand rows because
+four companies have a commercial reason to walk it. That is why "best observed
+skipping per exon" measures research attention rather than skippability, and
+why no cross-exon ranking can be read off this corpus — a point tested directly
+and rejected ([§6](#6-where-the-model-is-wrong)). The stronger version of this
+claim, that effort *correlates with measured skipping* and so beats everything
+we compute, was withdrawn: it was a ranking artefact, and the withdrawal is set
+out in §6.
 
 **This, not the method, is where the lead sequences are weakest.** The ranking
 method is validated at +0.331 on held-out exons; the exons we are applying it to
@@ -727,14 +759,27 @@ crosses one. **Any use of this model needs the support check, not just the
 score.**
 
 **Calibration does not transfer.** Negative R² on held-out exons, every feature
-set. Covered in [§4.2](#42-the-authorship-effect); repeated here because it is the
+set. Covered in [§4.2](#42-the-source-effect-and-what-it-is-not); repeated here because it is the
 single constraint most likely to be dropped when a number gets quoted onward.
 
 **Cross-exon skipping efficiency is not predictable, and we tested it three
 ways rather than assuming it.** The designability ranking correlates with
-measured per-exon skipping at +0.145 raw and **−0.036 partial given exon
-number** [C]; in the same comparison exon number itself scores +0.689 and
-measurement count −0.474. Research effort beats everything we compute. A
+measured per-exon skipping at +0.145 raw and **−0.032 partial given exon
+number** [C] — it does not predict skipping across exons.
+
+> **Withdrawn, and worth stating plainly.** An earlier version of this paragraph
+> added that exon number itself scores +0.689 and measurement count −0.474, and
+> concluded that "research effort beats everything we compute". Both figures came
+> from ranking with `enumerate(sorted(...))`, which breaks ties by row index; 45%
+> of rows sit in a tie group and the export is 97.7% sorted by exon number within
+> source, so the tie-break manufactured a correlation with exon number out of
+> nothing. Ranked properly, exon number **flips sign** to −0.341 and measurement
+> count falls to −0.127 [C]. The effort claim is gone. Ranking goes through
+> `src/dmdskip/stats.py`, never `enumerate(sorted(...))`. The conclusion this
+> paragraph is making — that cross-exon efficiency is not predictable — survived
+> the correction unchanged.
+
+A
 "peak skipping" index was built and **rejected**: eight exons tie at exactly
 100% (one of them on three oligomers from two filings), five sit at 0% (one of
 them on a single oligomer), and only 30 of 79 exons have five or more oligomers

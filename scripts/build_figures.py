@@ -286,7 +286,7 @@ def content_features(out: Path) -> None:
 
 
 # --------------------------------------------------------------------------
-# figure 4: the authorship effect
+# figure 4: the source effect
 
 
 SHORT_ASSIGNEE = [
@@ -348,10 +348,13 @@ def source_effect(out: Path, site: str = "H53A(+36+60)") -> None:
     fig.text(
         0.0,
         -0.08,
-        "Dot is that filing's median, bar its full range. Sarepta's own originating filing puts "
-        "it at 85%; Sarepta's later\nfilings, where it is the comparator being beaten, put it "
-        "at 5%; BioMarin's puts it at 0.1%. This offset is larger\nthan any sequence feature "
-        "in this repository, which is why nothing here pools percentages across filings.\n"
+        "Dot is that filing's median, bar its full range. The spread is larger than any "
+        "sequence feature in this\nrepository, which is why nothing here pools percentages "
+        "across filings. It is NOT evidence that applicants\nflatter their own molecules: "
+        "within an exon, the reporting document and the recorded conditions explain the\n"
+        "same variance and cannot be separated. The 0.06% end is 2'-OMe in myoblasts at "
+        "0.8 uM; the 85% end is\nPMO in RD cells at 25 uM, and is attributed to a molecule "
+        "that filing never tested (docs/eskip-source-audit.md).\n"
         "Source: data/eskip/source_effect.tsv",
         fontsize=7.5,
         color=INK2,
