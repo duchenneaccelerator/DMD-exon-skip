@@ -6,10 +6,12 @@ This document is the report over them. The machine-generated tables behind it ar
 | File | What it holds | Rebuild with |
 |---|---|---|
 | `data/provenance/sources.tsv` | one row per source: what it is, who produced it, citation, access route, licence, record count, assay, cell system, delivery, concentration, what the number means, key limitation | `python scripts/build_provenance.py` |
-| `data/provenance/eskip_sources.tsv` | one row per *document* behind the eSkip-Finder measurements: 105 patent filings and papers, each with its counts, exons, chemistries, delivery, cell types, concentration range and summary statistics | `python scripts/build_eskip_source_table.py` |
+| `data/predictions/measurement_provenance.tsv` | one row per *document* behind the eSkip-Finder measurements: 105 patent filings and papers, each with its counts, exons, chemistries, delivery, cell types, concentration range and summary statistics | `python scripts/describe_measurement_provenance.py --measurements DIR` |
 
-Both scripts take `--check`, which fails if the committed table has drifted from what is on
-disk. Record counts in `sources.tsv` are recomputed from the files themselves on every run,
+`build_provenance.py` takes `--check`, which fails if the committed table has drifted from
+what is on disk; `describe_measurement_provenance.py` needs the export, which is not in git,
+and also prints the filtering chain from the raw export down to the rows the calibration
+uses. Record counts in `sources.tsv` are recomputed from the files themselves on every run,
 so the table cannot quietly go stale; counts for the two files that are deliberately not in
 git (the eSkip export and the 2.2 Mb genomic FASTA) fall back to the recorded value and are
 tagged as such.
@@ -20,7 +22,7 @@ here from data we hold) or **estimate** (inferred, with the inference stated).
 Standing rules this respects: the eSkip-Finder export was obtained by the project owner
 through the site's own export button as a human user and was never scraped; its raw rows stay
 in `/mnt/project-files` and out of this repository; Leiden LOVD is excluded entirely because
-its terms prohibit systematic use. `data/provenance/eskip_sources.tsv` contains only aggregate
+its terms prohibit systematic use. `data/predictions/measurement_provenance.tsv` contains only aggregate
 statistics and public bibliographic metadata — no oligo sequence and no individual measurement.
 
 ---
@@ -91,9 +93,9 @@ validation. Before repair the species field held 'None' values and the confidenc
 
 ### 2.1 Who actually produced these numbers
 
-**computed, from `data/provenance/eskip_sources.tsv`.** 105 source documents: 97 patent filings
-or families, 7 journal articles, 1 unattributed. Ten documents supply 56% of all usable
-measurements. By assignee:
+**computed, from `data/predictions/measurement_provenance.tsv`.** 105 source documents: 97 patent filings
+or families, 7 journal articles, 1 unattributed. Ten documents supply 49% of all exported rows and 56% of the
+usable measurements — say which denominator you mean. By assignee:
 
 | Assignee | Usable rows |
 |---|---|
@@ -248,7 +250,7 @@ Before quoting any number out of this project, look up its source row and carry 
   sentence. "Will give 40% skipping" is not, and no further modelling on this corpus will make
   it one.
 - Before trusting a model output for an exon, check the **support**, not just the score. Look
-  up that exon in `eskip_sources.tsv` and count the measurements and the distinct documents
+  up that exon in `measurement_provenance.tsv` and count the measurements and the distinct documents
   behind them. The model is most confident precisely where it has least evidence — which is how
   it came to promote wholly intronic windows, backed by three measurements from two molecules
   both reading zero, to the top of every exon.

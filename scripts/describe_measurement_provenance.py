@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import csv
 from collections import Counter, defaultdict
+from statistics import median
 from pathlib import Path
 
 MIN_BLOCK = 4
@@ -33,6 +34,47 @@ BLOCK_KEYS = (
     "delivery",
     "cell_type",
 )
+
+
+def classify(source: str, assignee: str = "") -> str:
+    """Whether a source string names a patent document or a journal article.
+
+    Patent numbers here look like 'US/2012/270925', 'WO/2006/000057',
+    'US9078911B2', 'P2022-058379A'. Journal rows carry a bare PubMed ID, a
+    volume citation or an author-year string, and often put the journal name in
+    the assignee column.
+    """
+    head = source.strip()
+    low = head.lower()
+    if not head:
+        return "unknown"
+    if head.isdigit():
+        return "journal_pmid"
+    if any(marker in low for marker in ("vol.", "et al", "molecular therapy", "hum.")):
+        return "journal"
+    first = head.split(",")[0].strip().replace(" ", "")
+    if (
+        len(first) >= 4
+        and first[:2].isalpha()
+        and first[:2].isupper()
+        and any(c.isdigit() for c in first)
+    ):
+        return "patent"
+    if first[:1] == "P" and "-" in first:
+        return "patent"
+    if assignee and "patent" not in assignee.lower():
+        return "journal"
+    return "unparsed"
+
+
+def floats(values) -> list[float]:
+    out = []
+    for value in values:
+        try:
+            out.append(float(value))
+        except (TypeError, ValueError):
+            continue
+    return out
 
 
 def summarise(values, limit=3) -> str:
@@ -115,9 +157,14 @@ def main() -> int:
         usable_group = [
             row for row in group if row["usable"].lower() in {"true", "1", "yes"}
         ]
+        skips = floats(row["pct_skipping"] for row in usable_group)
+        concs = floats(row["concentration_uM"] for row in usable_group)
+        whole = [value for value in skips if value == round(value)]
+        confident = [row for row in usable_group if row["confidence"] == "1"]
         out_rows.append(
             {
                 "source": source,
+                "record_type": classify(source, group[0]["assignee"]),
                 "title": group[0]["title"][:80],
                 "assignee": group[0]["assignee"][:60],
                 "date": group[0]["date"][:10],
@@ -134,6 +181,20 @@ def main() -> int:
                 "chemistry": summarise([row["chemistry"] for row in group], 2),
                 "delivery": summarise([row["delivery"] for row in group], 2),
                 "cell_type": summarise([row["cell_type"] for row in group], 2)[:80],
+                # The columns below describe the USABLE rows only, because an
+                # unusable row has no number to summarise.
+                "conc_uM_min": f"{min(concs):g}" if concs else "",
+                "conc_uM_max": f"{max(concs):g}" if concs else "",
+                "median_skip_pct": f"{median(skips):.2f}" if skips else "",
+                "max_skip_pct": f"{max(skips):.2f}" if skips else "",
+                "pct_whole_number_values": (
+                    f"{100 * len(whole) / len(skips):.1f}" if skips else ""
+                ),
+                "pct_curator_confident": (
+                    f"{100 * len(confident) / len(usable_group):.1f}"
+                    if usable_group
+                    else ""
+                ),
             }
         )
     out_rows.sort(key=lambda row: -row["rows"])
@@ -146,6 +207,9 @@ def main() -> int:
             "# themselves are not redistributable until the export's authors reply.\n"
             "# Nearly every source is a patent filing, not a peer-reviewed assay run\n"
             "# to a common protocol. That is the central limitation of this project.\n"
+            "# Row, oligomer and exon counts cover every exported row; the condition\n"
+            "# and skipping columns cover the usable rows alone. The report over this\n"
+            "# table is docs/data-provenance.md.\n"
         )
         writer = csv.DictWriter(
             handle, fieldnames=list(out_rows[0].keys()), delimiter="\t"

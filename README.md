@@ -168,7 +168,6 @@ scripts/
   build_exon_skippability.py          cross-exon designability ranking
   validate_exon_skippability.py       what that ranking does and does not support
   build_provenance.py                 the source registry
-  build_eskip_source_table.py         per-document bibliography of the corpus
 
 docs/
   SYNTHESIS.md            start here
@@ -184,8 +183,8 @@ data/
   validation/             known-ASO set and the OligoWalk benchmark
   prevalence/             UMD-DMD mutation prevalence
   predictions/            ranked candidates for all 79 exons
-  provenance/             one row per source, and the 105 documents behind
-                          the measurement corpus
+  provenance/             one row per source: citation, licence, assay,
+                          and what each number means
 ```
 
 ## Design notes
