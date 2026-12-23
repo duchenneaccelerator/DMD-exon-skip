@@ -2,8 +2,9 @@
 
 Everything this project knows about what makes an exon-skipping ASO work comes
 from **one** source of measured numbers: the eSkip-Finder export, itself curated
-from other people's patent filings, where who filed the document moves the
-reported efficiency more than any sequence feature does (see
+from other people's patent filings, where the source document explains as much of
+the variance in reported efficiency as any sequence feature — because source
+stands in for assay conditions that the corpus never records (see
 [data-provenance.md](data-provenance.md)). That is a bad position to be in. This
 document brings in a second, wholly independent measurement set and asks what it
 does and does not say about our rules.
@@ -243,8 +244,8 @@ small.
 
 What MFASS does not do, and what no amount of further work on it will do: it
 cannot calibrate a skipping percentage, cannot rank DMD exons against each
-other, cannot see chemistry or delivery, and cannot break the patent-source
-confound in the eSkip-Finder numbers. It replaces none of that. It is a second
+other, cannot see chemistry or delivery, and cannot break the
+source/conditions confound in the eSkip-Finder numbers. It replaces none of that. It is a second
 opinion on one feature, and that feature passed.
 
 ## Prior art worth knowing about

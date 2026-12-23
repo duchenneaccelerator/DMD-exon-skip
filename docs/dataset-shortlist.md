@@ -8,9 +8,11 @@ Two findings frame everything below.
 
 **First: no independent, non-patent curation of DMD ASO skipping measurements
 exists in the open.** It was searched for directly and nothing was found. The
-patent-source confound in our one measurement set cannot be fixed by sourcing a
-cleaner curation. It can only be addressed by single-lab panels (#2, #7) or by
-moving to an orthogonal assay (#1, #3, #5).
+confound in our one measurement set — the source document explains as much of
+the variance as any sequence feature, because it stands in for assay conditions
+the corpus never records — cannot be fixed by sourcing a cleaner curation of the
+same documents. It can only be addressed by **single-lab, single-protocol
+panels** (#2, #7) or by moving to an orthogonal assay (#1, #3, #5).
 
 **Second: the obvious next modelling step has already been taken, by the
 eSkip-Finder group.** See #4. Combining MFASS with eSkip-Finder is prior art
@@ -61,8 +63,8 @@ RT-PCR densitometry, with dense microwalks on individual exons.
   supplementary tables: UNVERIFIED, possibly paywalled.
 - **Would settle:** the closest thing in existence to a protocol-matched
   cross-exon DMD panel from one lab. If per-AO efficiencies can be recovered it
-  tests directly whether our exon-to-exon ordering survives holding the filer
-  constant.
+  tests directly whether our exon-to-exon ordering survives with the assay
+  conditions held constant.
 - **Would not settle, and this is the catch:** much of this work is the source
   material for the UWA/Prosensa/Sarepta patent families **already inside our
   eSkip-Finder export**. It is partly the same measurements, not an independent
@@ -174,7 +176,7 @@ family: CLN3 exon 5 (Centa JL et al., Nat Med 2020;26:1444-1451,
 - **Would settle:** a dense walk across one long exon from the same lab and
   protocol as the DMD panels, in a different gene and cell type — a genuine
   held-out test of whether a positional/ESE model fitted on DMD transfers, free
-  of the patent-filer confound because the lab reports its own gels.
+  of the confound because one lab reports its own gels on one protocol.
 - **Would not settle:** **no per-ASO numeric supplementary table** — hand
   extraction from figures, ~27 noisy points. Too small to fit anything, just
   big enough to falsify.
@@ -241,7 +243,8 @@ across 334 genes with knockdown efficacy; web tool at sitlabs.org/OligoAI, no
 weights or data URL and no data-availability statement (UNVERIFIED). Wrong
 mechanism — RNase-H knockdown, not steric-block splice switching — and **built
 from patents with efficacy recorded as either "% inhibition" or "% UTC" with no
-stated harmonisation**: it is our own confound at 37x the scale, unflagged. Its
+stated harmonisation**: it is our own confound at 37x the scale, unflagged — the
+same mixing of incomparable conditions across documents. Its
 only real use to us is rhetorical: a citable demonstration that the field's
 largest ASO resource shares the problem. One paragraph in a write-up, not one
 row in a training set.
@@ -275,7 +278,7 @@ Unchanged by this sweep: the **153-PMO panel behind Goossens, Verwey, Ariyurek,
 Schnell & Aartsma-Rus 2023** (RNA Biology 20:1, doi:10.1080/15476286.2023.2254041,
 PMC10481881) — matched physical properties, 24 DMD exons, human muscle cells, one
 lab, one protocol. The paper offers the raw data on request to the corresponding
-author. It is the only cross-exon DMD training set without the patent-source
+author. It is the only cross-exon DMD training set without the source/conditions
 confound, and nothing public found in this sweep replaces it.
 
 ## Not touched
