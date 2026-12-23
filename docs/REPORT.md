@@ -426,14 +426,31 @@ further modelling will separate them. The top of golodirsen's range is worse
 than confounded: the four values 59.9–90.5% are attributed to a sequence that
 US 2014/0315977 A1 never reports testing.
 
-A spread of nearly four orders of magnitude for the same twenty-five bases. It
-is larger than every sequence feature in Figure 1 put together. Three
-consequences follow and none is optional:
+Two further things the audit turned up travel with this figure [S]:
 
+- **Within one source, the same oligo is reported twice at 50% and at 5%**
+  (US 9,078,911 B2, Table 4, `HE51(+68+95)`; both rows are in the corpus). That
+  is a ten-fold spread with the author, the exon, the chemistry and the cell
+  type all held constant — larger than most effects we model.
+- **The corpus records no assay and no time point anywhere.** So part of what
+  the source column stands for is method that was never written down, and no
+  column in the data can be substituted for it.
+
+So read the figure as: **absolute percentages in this corpus are not comparable
+across rows that differ in source, and the source column cannot be decomposed
+into intent versus method.** Keep the blocking; drop the story.
+
+Three consequences follow, and none of them depends on which reading is right:
+
+1. Every correlation here is computed **inside blocks that hold the source
+   fixed**, with chemistry, length, concentration, delivery and cell type fixed
+   too. Pooling absolute percentages across filings measures the filing.
+=======
 1. Every correlation in this report is computed **inside blocks that hold the
    source fixed**. Pooling absolute percentages across filings measures assay
    conditions, with the source standing in for the ones that were never
    recorded.
+>>>>>>> origin/main
 2. The fitted model has **negative R² on held-out exons** for every feature set
    tried (−0.047 to −0.091) [C]. There is no stable absolute scale to learn, and
    no further modelling on this corpus will create one.
@@ -470,10 +487,14 @@ A bookkeeping note kept rather than smoothed: the committed counts table totals
 has not been chased down. It changes nothing above, but it should not be hidden
 by quoting whichever figure is convenient.
 
-Effort, not biology, drives these counts. That is why "best observed skipping
-per exon" measures research attention rather than skippability, and why no
-cross-exon ranking can be read off this corpus — a point tested directly and
-rejected ([§6](#6-where-the-model-is-wrong)).
+Effort, not biology, drives these *counts*: exon 45 has a thousand rows because
+four companies have a commercial reason to walk it. That is why "best observed
+skipping per exon" measures research attention rather than skippability, and
+why no cross-exon ranking can be read off this corpus — a point tested directly
+and rejected ([§6](#6-where-the-model-is-wrong)). The stronger version of this
+claim, that effort *correlates with measured skipping* and so beats everything
+we compute, was withdrawn: it was a ranking artefact, and the withdrawal is set
+out in §6.
 
 **This, not the method, is where the lead sequences are weakest.** The ranking
 method is validated at +0.331 on held-out exons; the exons we are applying it to
