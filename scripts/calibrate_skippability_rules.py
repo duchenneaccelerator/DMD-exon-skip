@@ -6,7 +6,8 @@ feature whose relationship with measured skipping is estimated here, inside
 matched blocks of (source, exon, chemistry, oligo length, concentration,
 delivery, cell type). Blocking on source is not optional: golodirsen is
 reported from 0.1% to 90.5% depending on whose patent the row came from, so
-pooling raw percentages measures patent authorship rather than biology.
+pooling raw percentages measures the reporting document and its assay conditions
+rather than biology.
 
 The response is each measurement's normalised rank within its own block, 0 to
 1. A bin mean above 0.5 means sites in that bin beat their own block-mates.

@@ -90,7 +90,7 @@ class TestDerivedMeasurementTables:
         spread = max(float(r["max_skip_pct"]) for r in golodirsen) - min(
             float(r["min_skip_pct"]) for r in golodirsen
         )
-        assert spread > 80, "the authorship effect should be enormous; it is the finding"
+        assert spread > 80, "the cross-filing spread should be enormous; it is the finding"
 
 
 class TestApprovedDrugRanks:
