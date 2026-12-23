@@ -161,7 +161,7 @@ def main() -> int:
     print(f"wrote {summary_path}", file=sys.stderr)
     print(
         "\nReminder: these are in silico predictions from a rank-sum heuristic\n"
-        "whose terms correlate with measured skipping at rho 0.287. Ranks compare\n"
+        "whose terms correlate with measured skipping at rho 0.331. Ranks compare\n"
         "candidates within an exon and within a length, never across exons.\n"
         "A shortlist worth testing, not a predictor worth trusting.",
         file=sys.stderr,

@@ -1,0 +1,30 @@
+test	statistic	value	n	note
+T1 ESE direction	spearman d_esr vs d_psi	0.2003	9434	splice-site consensus excluded
+T1 ESE direction	spearman d_gc vs d_psi	0.0897	9434	composition control
+T1 ESE direction	partial d_esr vs d_psi given d_gc	0.1812	9434	ESE is not GC restated
+T1 ESE direction	partial d_esr vs d_psi given purine change	0.2009	9434	second composition control
+T2 ESE gradient	SDV rate quintile 1	7.6882	1886	most-lowering to most-raising delta ESRseq
+T2 ESE gradient	SDV rate quintile 2	4.1357	1886	most-lowering to most-raising delta ESRseq
+T2 ESE gradient	SDV rate quintile 3	2.1209	1886	most-lowering to most-raising delta ESRseq
+T2 ESE gradient	SDV rate quintile 4	1.5376	1886	most-lowering to most-raising delta ESRseq
+T2 ESE gradient	SDV rate quintile 5	0.6878	1890	most-lowering to most-raising delta ESRseq
+T3 acceptor zone	SDV rate acceptor 0-20%	2.8876	1593	exonic variants, consensus excluded
+T3 acceptor zone	SDV rate middle 20-80%	3.5231	6131	exonic variants, consensus excluded
+T3 acceptor zone	SDV rate donor 80-100%	2.5146	1710	exonic variants, consensus excluded
+T3 acceptor zone	spearman relative position vs d_psi	0.0114	9434	near zero: R3 does not transfer at SNV scale
+T4 splice-site zones	SDV rate acceptor -1..-3	39.4089	203	all variants
+T4 splice-site zones	SDV rate polypyrimidine -4..-20	4.7424	2193	all variants
+T4 splice-site zones	SDV rate upstream, distal	1.5914	3079	all variants
+T4 splice-site zones	SDV rate exon body	3.233	9434	all variants
+T4 splice-site zones	SDV rate donor +1..+6	30.625	480	all variants
+T4 splice-site zones	SDV rate downstream +7..+20	0.5556	2160	all variants
+T4 splice-site zones	SDV rate downstream, distal	0.176	1705	all variants
+T5 oligo-scale windows	within-exon rank ese vs mean d_psi	-0.036	1948	20 nt windows
+T5 oligo-scale windows	within-exon rank ese vs SDV rate	0.0516	1948	20 nt windows
+T5 oligo-scale windows	within-exon rank gc vs mean d_psi	0.0353	1948	20 nt windows
+T5 oligo-scale windows	within-exon rank gc vs SDV rate	-0.0061	1948	20 nt windows
+T5 oligo-scale windows	within-exon rank position vs mean d_psi	-0.1314	1948	20 nt windows
+T5 oligo-scale windows	within-exon rank position vs SDV rate	0.0084	1948	20 nt windows
+T6 natural exons	spearman gc vs baseline inclusion	-0.0179	2339	2,339 natural controls
+T6 natural exons	spearman ese vs baseline inclusion	0.1011	2339	2,339 natural controls
+T6 natural exons	spearman length vs baseline inclusion	0.0489	2339	2,339 natural controls

@@ -11,10 +11,10 @@ be overfitting in the open.
 values from the eSkip-Finder database, blocked by source, exon, chemistry and
 length (weighted Spearman rho):
 
-    ese + binding + pos  0.287   <- this scoring function
-    ese + GC + pos       0.270
-    ese + binding        0.267
-    ese + GC             0.257
+    ese + binding + pos  0.331   <- this scoring function
+    ese + GC + pos       0.323
+    ese + binding        0.299
+    ese + GC             0.292
     ese alone            0.254
     GC alone             0.223
     position alone       0.178
@@ -33,7 +33,7 @@ of what it contributes is base composition rather than structure, and the
 pure accessibility term contributes nothing at all - independently
 reproduced against OligoWalk on a different folding engine. And ESE is not
 merely GC in disguise: its partial correlation given GC is +0.177. Swapping
-binding for GC costs almost nothing (0.257 vs 0.267) and removes the folding
+binding for GC costs almost nothing (0.292 vs 0.299) and removes the folding
 dependency entirely, which is the right trade for large scans.
 
 **Ranks are computed within each ASO length separately.** Both raw features

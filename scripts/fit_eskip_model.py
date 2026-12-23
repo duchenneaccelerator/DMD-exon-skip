@@ -47,6 +47,10 @@ import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import GroupKFold
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from dmdskip.stats import ranks  # noqa: E402
+
 #: Filled in by ``evaluate`` and appended after the summary table, so that the
 #: table stays contiguous.
 IMPORTANCE_SECTIONS: list[str] = []
@@ -196,9 +200,8 @@ def panel_normalised(rows: list[dict[str, str]], y: np.ndarray) -> np.ndarray:
     for positions in panels.values():
         if len(positions) < 3:
             continue  # too small to rank meaningfully; left out of training
-        values = [y[i] for i in positions]
-        order = sorted(range(len(positions)), key=lambda k: values[k])
-        for rank, k in enumerate(order):
+        tied = ranks([y[i] for i in positions])
+        for k, rank in enumerate(tied):
             out[positions[k]] = 100.0 * rank / (len(positions) - 1)
     return out
 

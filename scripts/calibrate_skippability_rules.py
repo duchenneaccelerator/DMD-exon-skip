@@ -29,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from dmdskip.stats import ranks  # noqa: E402
 from dmdskip.reference import load_transcript  # noqa: E402
 
 MIN_BLOCK = 4
@@ -85,9 +86,9 @@ def blocked(rows: list[dict]) -> list[dict]:
     for group in groups.values():
         if len(group) < MIN_BLOCK:
             continue
-        order = sorted(group, key=lambda item: item["pct"])
-        for position, row in enumerate(order):
-            row["rank"] = position / (len(order) - 1) if len(order) > 1 else 0.5
+        positions = ranks([item["pct"] for item in group])
+        for row, position in zip(group, positions):
+            row["rank"] = position / (len(group) - 1) if len(group) > 1 else 0.5
             out.append(row)
     return out
 
