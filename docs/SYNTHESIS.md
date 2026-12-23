@@ -165,9 +165,14 @@ exactly that and needed exon 43 co-skipped; exon 45 did not; a 52–62
 multi-exon duplication failed outright [S, Aartsma-Rus 2007]. **Our pipeline
 cannot predict this** — it ranks binding sites, not splicing stoichiometry.
 
-Exon 2 is already taken (scAAV9.U7.ACCA, Nationwide Children's, Phase 1/2) [S];
-exons 6&7 and 8 appear unclaimed, but that is a literature search, not a
-freedom-to-operate opinion [E].
+Exon 2 is already taken (scAAV9.U7.ACCA, Nationwide Children's, Phase 1/2) [S].
+A patent landscape review has since been done — see
+[`docs/fto-duplication-exons.md`](fto-duplication-exons.md). In short: exon 2 is
+blocked for the AAV/U7 route by three granted Nationwide Children's patents, the
+latest running to 2034 [S]; exons 6 and 7 have no granted claim to skipping them
+that I could find [S]; exon 8 is crowded, with one UWA patent live to 2031 on a
+specific site [S]. It is a landscape review, not legal advice, and it cannot see
+applications filed in the last 18 months.
 
 **Proof of principle: exon 35**, the largest member of the in-frame platform,
 with exon 34 a genuine co-lead and exon 23 third on design slack. Pass rate —
