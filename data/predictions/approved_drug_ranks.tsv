@@ -5,6 +5,6 @@
 # scope check, not evidence that the ranking predicts anything.
 drug	exon	coordinates	rank_all	of_all_candidates	rank_passing	of_passing_candidates	percentile_within_exon	passes_design_filter
 casimersen	45	H45A(-3+19)	8	1067	8	685	0.7	yes
-eteplirsen	51	H51A(+66+95)	860	1352	845	1144	63.6	yes
+eteplirsen	51	H51A(+66+95)	857	1352	842	1144	63.4	yes
 golodirsen	53	H53A(+36+60)	18	1247	18	1003	1.4	yes
 viltolarsen	53	H53A(+36+56)	27	1247	27	1003	2.2	yes

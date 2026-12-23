@@ -67,6 +67,7 @@ from .features.splicesite import (
     require_pangolin,
 )
 from .sequence import GenomicReference
+from .stats import ranks as tied_ranks
 
 # Bounds chosen so that all four approved drugs pass. They span GC 0.43-0.57,
 # longest homopolymer run 3, and no G-quadruplex motif.
@@ -177,18 +178,23 @@ def _percentile_ranks(
     a pooled ranking would order candidates by length rather than by quality.
     Percentiles rather than raw ranks so that groups of different sizes end up
     on the same 0-1 scale.
+
+    **Ties are averaged.** ESE density is a fraction over a handful of
+    hexamers, so hundreds of candidates in an exon share a value. Breaking
+    those ties by candidate index would rank them by position along the exon,
+    which is a different feature and already has a term of its own.
     """
-    ranks = [0.0] * len(values)
+    out = [0.0] * len(values)
     by_group: dict[int, list[int]] = {}
     for index, group in enumerate(groups):
         by_group.setdefault(group, []).append(index)
 
     for members in by_group.values():
-        order = sorted(members, key=lambda i: values[i], reverse=descending)
-        denominator = max(1, len(order) - 1)
-        for position, index in enumerate(order):
-            ranks[index] = position / denominator
-    return ranks
+        signed = [-values[i] if descending else values[i] for i in members]
+        denominator = max(1, len(members) - 1)
+        for index, position in zip(members, tied_ranks(signed)):
+            out[index] = position / denominator
+    return out
 
 
 def score_exon(

@@ -304,48 +304,48 @@ L 486.72 139.114359
    <g id="patch_3">
     <path d="M 92.569091 139.114359 
 L 147.659255 139.114359 
-L 147.659255 156.165939 
-L 92.569091 156.165939 
+L 147.659255 141.522219 
+L 92.569091 141.522219 
 z
 " clip-path="url(#p72d17e7103)" style="fill: #f47230"/>
    </g>
    <g id="patch_4">
     <path d="M 156.627422 139.114359 
 L 211.717586 139.114359 
-L 211.717586 95.134059 
-L 156.627422 95.134059 
+L 211.717586 92.873619 
+L 156.627422 92.873619 
 z
 " clip-path="url(#p72d17e7103)" style="fill: #257de0"/>
    </g>
    <g id="patch_5">
     <path d="M 220.685752 139.114359 
 L 275.775917 139.114359 
-L 275.775917 180.981639 
-L 220.685752 180.981639 
+L 275.775917 180.146259 
+L 220.685752 180.146259 
 z
 " clip-path="url(#p72d17e7103)" style="fill: #f47230"/>
    </g>
    <g id="patch_6">
     <path d="M 284.744083 139.114359 
 L 339.834248 139.114359 
-L 339.834248 172.971819 
-L 284.744083 172.971819 
+L 339.834248 169.286319 
+L 284.744083 169.286319 
 z
 " clip-path="url(#p72d17e7103)" style="fill: #f47230"/>
    </g>
    <g id="patch_7">
     <path d="M 348.802414 139.114359 
 L 403.892578 139.114359 
-L 403.892578 193.266639 
-L 348.802414 193.266639 
+L 403.892578 203.782599 
+L 348.802414 203.782599 
 z
 " clip-path="url(#p72d17e7103)" style="fill: #f47230"/>
    </g>
    <g id="patch_8">
     <path d="M 412.860745 139.114359 
 L 467.950909 139.114359 
-L 467.950909 150.465699 
-L 412.860745 150.465699 
+L 467.950909 174.298599 
+L 412.860745 174.298599 
 z
 " clip-path="url(#p72d17e7103)" style="fill: #f47230"/>
    </g>
@@ -365,22 +365,22 @@ L 486.72 237.394359
 " style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_19">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="120.114173" y="167.760982" transform="rotate(-0 120.114173 167.760982)">n=194</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="120.114173" y="153.117262" transform="rotate(-0 120.114173 153.117262)">n=194</text>
    </g>
    <g id="text_20">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="184.172504" y="87.435502" transform="rotate(-0 184.172504 87.435502)">n=871</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="184.172504" y="85.175062" transform="rotate(-0 184.172504 85.175062)">n=871</text>
    </g>
    <g id="text_21">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="248.230835" y="192.576682" transform="rotate(-0 248.230835 192.576682)">n=440</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="248.230835" y="191.741302" transform="rotate(-0 248.230835 191.741302)">n=440</text>
    </g>
    <g id="text_22">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="312.289165" y="184.566862" transform="rotate(-0 312.289165 184.566862)">n=166</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="312.289165" y="180.881362" transform="rotate(-0 312.289165 180.881362)">n=166</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="376.347496" y="204.861682" transform="rotate(-0 376.347496 204.861682)">n=151</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="376.347496" y="215.377642" transform="rotate(-0 376.347496 215.377642)">n=151</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="440.405827" y="162.060742" transform="rotate(-0 440.405827 162.060742)">n=145</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="440.405827" y="185.893642" transform="rotate(-0 440.405827 185.893642)">n=145</text>
    </g>
    <g id="text_25">
     <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="120.114173" y="33.463359" transform="rotate(-0 120.114173 33.463359)">upstream intron</text>
