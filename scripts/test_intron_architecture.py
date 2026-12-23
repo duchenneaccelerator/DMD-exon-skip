@@ -37,6 +37,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from dmdskip.stats import ranks  # noqa: E402
+from dmdskip.stats import partial_spearman as partial, spearman  # noqa: E402
+
 # Goossens et al. 2023, Figure 1: three out-of-frame exons per flanking-intron
 # class. This is the clean, pre-registered-style comparison in that paper.
 FIG1_SLOW_UPSTREAM = [17, 21, 70, 18, 22, 50]
@@ -45,28 +48,6 @@ FIG1_FAST_UPSTREAM = [57, 65, 67, 51, 55, 59]
 # are reported separately rather than pooled into the headline comparison.
 FIG2_SLOW_UPSTREAM = [10, 14, 42, 53]
 FIG2_FAST_UPSTREAM = [9, 27, 52]
-
-
-def spearman(a: list[float], b: list[float]) -> float:
-    def ranks(values: list[float]) -> list[float]:
-        order = sorted(range(len(values)), key=lambda i: values[i])
-        out = [0.0] * len(values)
-        for position, index in enumerate(order):
-            out[index] = float(position)
-        return out
-
-    ra, rb = ranks(a), ranks(b)
-    ma, mb = st.mean(ra), st.mean(rb)
-    num = sum((ra[i] - ma) * (rb[i] - mb) for i in range(len(a)))
-    den = (
-        sum((v - ma) ** 2 for v in ra) * sum((v - mb) ** 2 for v in rb)
-    ) ** 0.5
-    return num / den if den else float("nan")
-
-
-def partial(a: list[float], b: list[float], c: list[float]) -> float:
-    rab, rac, rbc = spearman(a, b), spearman(a, c), spearman(b, c)
-    return (rab - rac * rbc) / (((1 - rac**2) * (1 - rbc**2)) ** 0.5)
 
 
 def measured_response(directory: Path) -> dict[int, tuple[float, int]]:
@@ -94,9 +75,9 @@ def measured_response(directory: Path) -> dict[int, tuple[float, int]]:
     for group in by_source.values():
         if len(group) < 5:
             continue
-        order = sorted(group, key=lambda item: item[1])
-        for position, (exon, _) in enumerate(order):
-            per_exon[exon].append(position / (len(order) - 1))
+        positions = ranks([value for _, value in group])
+        for (exon, _), position in zip(group, positions):
+            per_exon[exon].append(position / (len(group) - 1))
     return {
         exon: (st.mean(values), len(values))
         for exon, values in per_exon.items()

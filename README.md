@@ -25,7 +25,7 @@ correlates with measured skipping at **zero**. What does work is cheap: GC
 content, oligo length (for PMO only), position within the exon, and exonic
 splicing enhancer content.
 
-The combined ranking correlates with measured efficiency at **rho 0.287**.
+The combined ranking correlates with measured efficiency at **rho 0.331**.
 That is a useful hypothesis generator and not a predictor. Treat its output as
 a wet-lab panel to test, not a decision.
 

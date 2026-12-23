@@ -225,7 +225,7 @@ percentages, within groups matched on source, chemistry, exon and length.
 | Position from acceptor | 0.178–0.251 | free |
 | ESE content (ESRseq hexamers) | 0.254 | free |
 | ESE given GC (partial) | 0.177–0.348 | free |
-| **Combined rank sum (ESE + binding + position)** | **0.287** | seconds |
+| **Combined rank sum (ESE + binding + position)** | **0.331** | seconds |
 | Fitted model, held-out exons, with ESE | **0.331** | minutes to train |
 | RNA folding accessibility | **0.000–0.019** | ~1 min/exon |
 | Pangolin splice-site probability | **-0.005** | ~2 s/exon |
@@ -253,7 +253,7 @@ better. Adding length or ESE to a GC+position sum makes it slightly *worse*
 (+0.401 and +0.400 against +0.436), almost certainly because equal weighting
 pools chemistries for a chemistry-specific term and double-counts what GC
 already carries. Our combined score does gain from each term it includes
-(0.254 → 0.267 → 0.287), but a fitted, chemistry-aware model should beat any
+(0.254 → 0.299 → 0.331), but a fitted, chemistry-aware model should beat any
 hand-weighted sum.
 
 ### Pangolin: a worked example of overfitting to n=4
