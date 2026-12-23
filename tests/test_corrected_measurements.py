@@ -126,3 +126,19 @@ def test_the_withdrawn_rows_are_the_ones_the_docs_withdraw():
         "rho(measurement count, measured response)",
         "rho(both flanking intron lengths, measured response)",
     }, withdrawn
+
+
+def test_the_committed_tables_say_which_corpus_they_came_from():
+    """Regenerating these from the uncorrected export must not pass silently."""
+    for name in (
+        "measured_sites.tsv",
+        "feature_profile.tsv",
+        "source_effect.tsv",
+    ):
+        path = ROOT / "data" / "eskip" / name
+        header = "".join(
+            line for line in path.read_text(encoding="utf-8").splitlines(True)
+            if line.startswith("#")
+        )
+        assert "CORRECTED corpus" in header, name
+        assert "build_corrected_measurements.py" in header, name

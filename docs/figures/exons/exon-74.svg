@@ -241,7 +241,7 @@ L 358.615732 97.945986
 " clip-path="url(#p9044e11bd1)" style="fill: none; stroke: #257de0; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
    <g id="text_7">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="75.6" y="15.178359" transform="rotate(-0 75.6 15.178359)">Exon 74, 159 nt — 4 measured sites, 5 measurements</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="75.6" y="15.178359" transform="rotate(-0 75.6 15.178359)">Exon 74, 159 nt — 4 measured sites, 4 measurements</text>
    </g>
    <g id="line2d_25">
     <defs>
@@ -516,23 +516,23 @@ L 245.054561 203.652977
 " clip-path="url(#p511de4684e)" style="fill: none; stroke: #257de0; stroke-width: 4.2"/>
    </g>
    <g id="line2d_57">
-    <path d="M 136.816569 208.622112 
-L 188.273975 208.622112 
+    <path d="M 207.792301 208.622112 
+L 245.054561 208.622112 
 " clip-path="url(#p511de4684e)" style="fill: none; stroke: #257de0; stroke-width: 4.2"/>
    </g>
    <g id="line2d_58">
-    <path d="M 207.792301 213.591248 
-L 245.054561 213.591248 
+    <path d="M 136.816569 213.591248 
+L 188.273975 213.591248 
 " clip-path="url(#p511de4684e)" style="fill: none; stroke: #257de0; stroke-width: 4.2"/>
    </g>
    <g id="line2d_59">
-    <path d="M 133.267782 218.560384 
-L 166.981255 218.560384 
+    <path d="M 142.139749 218.560384 
+L 175.853222 218.560384 
 " clip-path="url(#p511de4684e)" style="fill: none; stroke: #257de0; stroke-width: 4.2"/>
    </g>
    <g id="line2d_60">
-    <path d="M 142.139749 223.52952 
-L 175.853222 223.52952 
+    <path d="M 133.267782 223.52952 
+L 166.981255 223.52952 
 " clip-path="url(#p511de4684e)" style="fill: none; stroke: #257de0; stroke-width: 4.2"/>
    </g>
    <g id="line2d_61">
