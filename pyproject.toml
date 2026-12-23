@@ -11,6 +11,9 @@ fold = ["ViennaRNA>=2.6"]
 # Feature benchmarking and the fitted model. Not needed to generate or rank
 # candidates, which is why it is not a hard dependency.
 model = ["numpy>=1.26", "scikit-learn>=1.4"]
+# Rebuilding the figures in docs/REPORT.md. The figures themselves are
+# committed, so this is only needed to regenerate them.
+figures = ["matplotlib>=3.8"]
 
 [build-system]
 requires = ["setuptools>=68"]

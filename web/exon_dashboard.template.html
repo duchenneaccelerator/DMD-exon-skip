@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMD exon dashboard</title>
+<meta name="claude:search" content="An interactive per-exon dashboard for antisense exon skipping in the human DMD gene. Pick any of the 79 exons and see a site map of where every ranked candidate oligonucleotide sits relative to the splice acceptor and the start of the exon, alongside every published skipping measurement located in that exon, with the reported range across patent filings. Includes the top 25 candidate windows with sequence, GC content, ESE density and design-filter flags, plus prevalence, reading frame, designability and measurement support for each exon. A target site browser or ASO design scorecard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Same bench-scorecard surface as the priority page, so the two read as one
+   system. The map is the only place colour carries meaning: blue is a window
+   that passes the design filter, orange one it flags, violet an approved
+   drug, red the documented lead. Those four are the validated categorical
+   slots 1, 2, 7 and 8 and must not be reordered. */
+:root {
+  color-scheme: light;
+  --paper: #f6f7f9;
+  --card: #ffffff;
+  --ink: #16202b;
+  --ink-soft: #5a6878;
+  --rule: #dfe4ea;
+  --accent: #0f766e;
+  --accent-soft: #e2f1ef;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dd;
+  --crit: #9d2d3a;
+  --crit-soft: #fbe6e8;
+  --good: #1f6b3a;
+  --good-soft: #e3f1e8;
+  --pass: #257de0;
+  --flag: #f47230;
+  --drug: #6a4ce2;
+  --lead: #ec4647;
+  --zone: rgba(0, 184, 148, 0.13);
+  --intron: #eceff3;
+  --display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0f151c; --card: #161e27; --ink: #e6ecf2; --ink-soft: #94a3b3;
+    --rule: #2a3542; --accent: #4fd1c0; --accent-soft: #15302e;
+    --warn: #e0a85a; --warn-soft: #33270f; --crit: #f08b98; --crit-soft: #35181d;
+    --good: #74c493; --good-soft: #15291d;
+    --pass: #338ced; --flag: #e76624; --drug: #9887ef; --lead: #eb6263;
+    --zone: rgba(0, 168, 136, 0.18); --intron: #1b232d;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f151c; --card: #161e27; --ink: #e6ecf2; --ink-soft: #94a3b3;
+  --rule: #2a3542; --accent: #4fd1c0; --accent-soft: #15302e;
+  --warn: #e0a85a; --warn-soft: #33270f; --crit: #f08b98; --crit-soft: #35181d;
+  --good: #74c493; --good-soft: #15291d;
+  --pass: #338ced; --flag: #e76624; --drug: #9887ef; --lead: #eb6263;
+  --zone: rgba(0, 168, 136, 0.18); --intron: #1b232d;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 15px; line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 72px; }
+h1 {
+  font-family: var(--display); font-weight: 600; margin: 0 0 6px;
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+  letter-spacing: -0.01em; text-wrap: balance;
+}
+h2 {
+  font-family: var(--body); font-size: 0.78rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-soft); margin: 0 0 10px;
+}
+.sub { color: var(--ink-soft); margin: 0 0 4px; max-width: 72ch; }
+.prov { color: var(--ink-soft); font-size: 0.78rem; font-family: var(--mono); margin: 10px 0 0; }
+.prov a, .sub a { color: var(--accent); }
+
+.rules {
+  background: var(--card); border: 1px solid var(--rule);
+  border-left: 3px solid var(--warn); border-radius: 8px;
+  padding: 14px 18px; margin: 22px 0;
+}
+.rules h2 { color: var(--warn); }
+.rules ul { margin: 0; padding-left: 20px; }
+.rules li { margin-bottom: 6px; max-width: 86ch; }
+.rules li:last-child { margin-bottom: 0; }
+
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; }
+.picker { padding: 16px 18px; margin-bottom: 18px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 14px; }
+.controls label { font-size: 0.82rem; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+select, button, input[type="search"] {
+  font-family: var(--body); font-size: 0.9rem; color: var(--ink);
+  background: var(--card); border: 1px solid var(--rule); border-radius: 6px;
+  padding: 7px 10px; cursor: pointer;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.strip { display: flex; flex-wrap: wrap; gap: 4px; }
+.ex {
+  font: 500 0.76rem/1 var(--mono); color: var(--ink-soft);
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 5px;
+  min-width: 32px; padding: 6px 4px; text-align: center; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.ex[data-support="thin"] { border-style: dashed; }
+.ex[data-support="none"] { opacity: 0.55; border-style: dashed; }
+.ex[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); border-style: solid; }
+.ex .d { display: block; font-size: 0.62rem; opacity: 0.7; margin-top: 2px; }
+.key { font-size: 0.76rem; color: var(--ink-soft); margin-top: 10px; }
+
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin: 26px 0 4px; }
+.head h3 { font-family: var(--display); font-size: 1.6rem; font-weight: 600; margin: 0; }
+.pill {
+  font: 500 0.74rem/1 var(--body); padding: 5px 9px; border-radius: 999px;
+  background: var(--paper); border: 1px solid var(--rule); color: var(--ink-soft);
+}
+.pill.inframe { background: var(--good-soft); color: var(--good); border-color: transparent; }
+.pill.out { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.pill.thin { background: var(--crit-soft); color: var(--crit); border-color: transparent; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 22px; }
+.tile { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 13px 15px; }
+.tile .n { font-family: var(--display); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.tile .k { color: var(--ink-soft); font-size: 0.78rem; margin-top: 3px; }
+.tile .s { color: var(--ink-soft); font-size: 0.72rem; margin-top: 2px; }
+
+.mapcard { padding: 16px 18px 10px; margin-bottom: 18px; }
+.mapcard h2 { margin-bottom: 2px; }
+.caption { color: var(--ink-soft); font-size: 0.82rem; margin: 0 0 12px; max-width: 92ch; }
+svg { width: 100%; height: auto; display: block; overflow: visible; }
+.axis text, .lanelabel { font: 400 11px var(--body); fill: var(--ink-soft); }
+.axis line, .axis path { stroke: var(--rule); }
+.gridline { stroke: var(--rule); stroke-dasharray: 3 3; }
+.edge { stroke: var(--ink); stroke-width: 1.4; }
+.edge.soft { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 4 3; }
+.win { cursor: pointer; }
+.win:hover { stroke: var(--ink); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.78rem; color: var(--ink-soft); margin: 10px 0 2px; align-items: center; }
+.legend i { display: inline-block; width: 16px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+.tip {
+  position: fixed; pointer-events: none; z-index: 20; max-width: 300px;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 7px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.14); padding: 9px 11px;
+  font-size: 0.8rem; line-height: 1.45; opacity: 0; transition: opacity 90ms;
+}
+.tip strong { font-family: var(--mono); font-weight: 500; }
+.tip .r { color: var(--ink-soft); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+.tablecard { padding: 16px 18px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 600; color: var(--ink-soft); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.seq { font-family: var(--mono); font-size: 0.78rem; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr[aria-selected="true"] { background: var(--accent-soft); }
+.scroll { max-height: 440px; overflow: auto; }
+.flagged { color: var(--warn); }
+.tagdrug { color: var(--drug); font-weight: 600; }
+.taglead { color: var(--lead); font-weight: 600; }
+.empty { color: var(--ink-soft); padding: 18px 2px; font-size: 0.86rem; white-space: normal; }
+.notes { margin-top: 18px; }
+.notes p { margin: 0; max-width: 90ch; }
+footer { margin-top: 36px; color: var(--ink-soft); font-size: 0.78rem; }
+footer a { color: var(--accent); }
+@media (max-width: 560px) {
+  th, td { padding: 5px 6px; }
+  .ex { min-width: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>DMD exon dashboard</h1>
+<p class="sub">Every one of the 79 exons of the human <i>DMD</i> gene, one at a time: where this
+repository&rsquo;s ranked candidate windows sit relative to the splice acceptor and the start of the
+exon, and where the published measurements actually are. Companion to the
+<a href="https://github.com/duchenneaccelerator/dmd-exon-skip">repository</a> and its
+report.</p>
+
+<div class="rules">
+  <h2>Read this before reading anything off the page</h2>
+  <ul>
+    <li><b>Nothing here is a predicted skipping percentage.</b> Candidate ordering is an
+      ordinal rank computed <i>inside one exon</i>. &ldquo;Ranks 3rd of 215 in exon 45&rdquo; is
+      supported; &ldquo;will give 40% skipping&rdquo; is not, and no amount of further modelling on
+      the available data would fix that.</li>
+    <li><b>Reported skipping is drawn as a range, not a value.</b> The same oligomer is reported
+      from 0.06% to 90.50% depending on which patent filing reports it &mdash; a per-source offset
+      larger than any sequence feature measured here. Ranges from different filings are not
+      comparable with each other.</li>
+    <li><b>Check the evidence count before trusting a map.</b> Four exons hold roughly two thirds
+      of everything ever measured. An exon ranked off three measurements is an extrapolation, and
+      says so above its map.</li>
+    <li><b>A site is not a molecule.</b> In&nbsp;vivo, delivery chemistry outweighs site choice by
+      roughly an order of magnitude. What this page offers is a target site under an assumed
+      conjugate chemistry.</li>
+  </ul>
+</div>
+
+<div class="card picker">
+  <div class="controls">
+    <label>Exon
+      <select id="pick"></select>
+    </label>
+    <button id="prev" type="button">&larr; previous</button>
+    <button id="next" type="button">next &rarr;</button>
+    <label>Order the strip by
+      <select id="order">
+        <option value="exon">exon number</option>
+        <option value="priority">therapeutic priority</option>
+        <option value="designability">designability rank</option>
+        <option value="measurements">measurement support</option>
+      </select>
+    </label>
+    <button id="theme" type="button" aria-pressed="false">dark mode</button>
+  </div>
+  <div class="strip" id="strip" role="group" aria-label="choose an exon"></div>
+  <p class="key">Dashed outline: fewer than ten usable measurements. Faded: none at all. The small
+    number under each exon is whatever the strip is ordered by.</p>
+</div>
+
+<div class="head" id="head"></div>
+<div class="tiles" id="tiles"></div>
+
+<div class="card mapcard">
+  <h2>Site map</h2>
+  <p class="caption" id="mapcaption"></p>
+  <div id="map"></div>
+  <div class="legend">
+    <span><i style="background:var(--pass)"></i>passes the design filter</span>
+    <span><i style="background:var(--flag)"></i>flagged by the design filter</span>
+    <span><i style="background:var(--drug)"></i>approved drug</span>
+    <span><i style="background:var(--lead)"></i>documented lead</span>
+    <span><i style="background:var(--zone)"></i>acceptor zone (design rule R3)</span>
+    <span><i style="background:var(--intron)"></i>intron</span>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card tablecard">
+    <h2>Top 25 candidate windows <span id="candcount" style="font-weight:400"></span></h2>
+    <p class="caption">Ranked within this exon only. <code>score</code> is a rank sum over ESE
+      content, binding energy and distance from the acceptor, each ranked inside this exon and
+      this oligo length; lower is better and it is not comparable between exons.</p>
+    <div class="scroll"><table id="cands"></table></div>
+  </div>
+  <div class="card tablecard">
+    <h2>Published measurements located in this exon <span id="meascount" style="font-weight:400"></span></h2>
+    <p class="caption">One row per oligomer, aggregated over every filing that reports it. The
+      range is the point: a wide one means the filings disagree about the same molecule.</p>
+    <div class="scroll"><table id="meas"></table></div>
+  </div>
+</div>
+
+<div class="card tablecard notes" id="notecard"></div>
+
+<footer>
+  <p class="prov">Generated by <code>scripts/build_exon_dashboard.py</code> at commit <code>__SHA__</code>
+  from <code>data/predictions/</code> and <code>data/eskip/</code>. Measurement aggregates are derived
+  from the eSkip-Finder database export, which is not redistributable and is not in the repository;
+  no oligo sequence from it appears here. Candidate sequences are generated from RefSeq NM_004006 and
+  NG_012232.</p>
+</footer>
+</div>
+
+<div class="tip" id="tip" role="status"></div>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const EXONS = DATA.exons;
+const BY_NUMBER = new Map(EXONS.map(e => [e.exon, e]));
+const C = Object.fromEntries(DATA.candidate_fields.map((f, i) => [f, i]));
+const M = Object.fromEntries(DATA.measured_fields.map((f, i) => [f, i]));
+
+const SVGNS = "http://www.w3.org/2000/svg";
+const el = (name, attrs = {}, parent = null) => {
+  const node = document.createElementNS(SVGNS, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+};
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (v, d = 0) => v == null || v === "" ? "\u2013" :
+  Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+
+let current = 35;        // the project's first target, so the page opens on something real
+let selected = null;     // a candidate name highlighted from the table
+
+/* ---------------------------------------------------------------- tooltip */
+const tip = document.getElementById("tip");
+function showTip(html, event) {
+  tip.innerHTML = html;
+  tip.style.opacity = "1";
+  const pad = 14;
+  const box = tip.getBoundingClientRect();
+  let x = event.clientX + pad, y = event.clientY + pad;
+  if (x + box.width > window.innerWidth - 8) x = event.clientX - box.width - pad;
+  if (y + box.height > window.innerHeight - 8) y = event.clientY - box.height - pad;
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.opacity = "0"; };
+
+/* ------------------------------------------------------------------ strip */
+function stripValue(exon, mode) {
+  if (mode === "priority") return exon.priority_rank;
+  if (mode === "designability") return exon.designability_rank;
+  if (mode === "measurements") return exon.measurements;
+  return exon.exon;
+}
+function supportClass(exon) {
+  if (!exon.measurements) return "none";
+  return exon.measurements < 10 ? "thin" : "ok";
+}
+function renderStrip() {
+  const mode = document.getElementById("order").value;
+  const order = EXONS.slice().sort((a, b) => {
+    const va = stripValue(a, mode), vb = stripValue(b, mode);
+    if (va == null && vb == null) return a.exon - b.exon;
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    if (mode === "measurements") return vb - va || a.exon - b.exon;
+    return va - vb || a.exon - b.exon;
+  });
+  const strip = document.getElementById("strip");
+  strip.innerHTML = "";
+  for (const exon of order) {
+    const button = document.createElement("button");
+    button.className = "ex";
+    button.type = "button";
+    button.dataset.support = supportClass(exon);
+    button.dataset.exon = String(exon.exon);
+    button.setAttribute("aria-pressed", exon.exon === current ? "true" : "false");
+    const value = stripValue(exon, mode);
+    button.innerHTML = `${exon.exon}<span class="d">${mode === "exon" ? exon.length + "nt" :
+      (value == null ? "\u2013" : fmt(value))}</span>`;
+    button.title = `exon ${exon.exon} \u2014 ${exon.length} nt, ${exon.frame}, ` +
+      `${fmt(exon.measurements)} measurements`;
+    button.addEventListener("click", () => select(exon.exon));
+    strip.appendChild(button);
+  }
+}
+
+/* ------------------------------------------------------------------- head */
+function renderHead(exon) {
+  const head = document.getElementById("head");
+  const thin = exon.measurements < 10;
+  head.innerHTML =
+    `<h3>Exon ${exon.exon}</h3>` +
+    `<span class="pill">${fmt(exon.length)} nt</span>` +
+    `<span class="pill ${exon.frame === "in-frame" ? "inframe" : "out"}">${esc(exon.frame)}</span>` +
+    (exon.region ? `<span class="pill">${esc(exon.region)}</span>` : "") +
+    (exon.route ? `<span class="pill">${esc(exon.route)}</span>` : "") +
+    (thin ? `<span class="pill thin">${exon.measurements ? "thin evidence" : "no measurements"}</span>` : "") +
+    (exon.lead ? `<span class="pill" style="color:var(--lead)">lead ${esc(exon.lead)}</span>` : "");
+
+  const tiles = [
+    ["therapeutic priority", exon.priority_rank == null ? "\u2013" : fmt(exon.priority_rank),
+      esc(exon.tier || "")],
+    ["of all DMD, single skip", exon.single_skip_pct == null ? "\u2013" : fmt(exon.single_skip_pct, 2) + "%",
+      "UMD-DMD 2024, N=1,717 [S]"],
+    ["candidate windows", fmt(exon.candidates),
+      `${fmt(exon.passing)} pass the design filter (${exon.pass_rate == null ? "\u2013" :
+        fmt(exon.pass_rate * 100, 0) + "%"})`],
+    ["usable measurements", fmt(exon.measurements),
+      `${fmt(exon.oligomers)} distinct oligomers [S]`],
+    ["designability", exon.designability_rank == null ? "\u2013" : fmt(exon.designability_rank) + " of 79",
+      `${esc(exon.designability || "")} \u2014 ${fmt(exon.hq_zone_sites)} high-quality acceptor-zone sites`],
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(([k, n, s]) =>
+    `<div class="tile"><div class="n">${n}</div><div class="k">${k}</div><div class="s">${s}</div></div>`
+  ).join("");
+}
+
+/* -------------------------------------------------------------------- map */
+function renderMap(exon) {
+  const host = document.getElementById("map");
+  host.innerHTML = "";
+  const measured = exon.measured, cands = exon.candidates_top;
+
+  const W = 1000, padL = 56, padR = 20;
+  const topH = 180, gap = 26, rowH = 11;
+  const botH = Math.max(90, cands.length * rowH + 20);
+  const H = topH + gap + botH + 40;
+
+  const margin = Math.max(40, Math.round(exon.length * 0.18));
+  const lo = -margin, hi = exon.length + margin;
+  const x = v => padL + (v - lo) / (hi - lo) * (W - padL - padR);
+  const yTop = p => topH - 14 - (p / 100) * (topH - 28);
+  const yBot = i => topH + gap + 14 + i * rowH;
+
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `site map for exon ${exon.exon}` }, host);
+
+  // geometry shared by both lanes
+  for (const [y0, h] of [[0, topH], [topH + gap, botH]]) {
+    el("rect", { x: x(lo), y: y0, width: x(0) - x(lo), height: h, fill: "var(--intron)" }, svg);
+    el("rect", { x: x(exon.length), y: y0, width: x(hi) - x(exon.length), height: h,
+      fill: "var(--intron)" }, svg);
+    el("rect", { x: x(-10), y: y0, width: x(exon.length * 0.2) - x(-10), height: h,
+      fill: "var(--zone)" }, svg);
+    el("line", { x1: x(0), x2: x(0), y1: y0, y2: y0 + h, class: "edge" }, svg);
+    el("line", { x1: x(exon.length), x2: x(exon.length), y1: y0, y2: y0 + h, class: "edge soft" }, svg);
+  }
+
+  // --- top lane: the measurements
+  const gTop = el("g", {}, svg);
+  if (measured.length) {
+    for (const p of [0, 25, 50, 75, 100]) {
+      el("line", { x1: padL, x2: W - padR, y1: yTop(p), y2: yTop(p), class: "gridline" }, gTop);
+      const t = el("text", { x: padL - 8, y: yTop(p) + 4, "text-anchor": "end" }, gTop);
+      t.setAttribute("class", "lanelabel");
+      t.textContent = p + "%";
+    }
+    let drugsDrawn = 0;
+    for (const row of measured) {
+      const mid = (x(row[M.start]) + x(row[M.end])) / 2;
+      const drug = row[M.approved_drug];
+      const colour = drug ? "var(--drug)" : "var(--pass)";
+      el("line", { x1: mid, x2: mid, y1: yTop(row[M.min_skip_pct]), y2: yTop(row[M.max_skip_pct]),
+        stroke: "var(--rule)", "stroke-width": 2.5, "stroke-linecap": "round" }, gTop);
+      const bar = el("line", { x1: x(row[M.start]), x2: x(row[M.end]),
+        y1: yTop(row[M.median_skip_pct]), y2: yTop(row[M.median_skip_pct]),
+        stroke: colour, "stroke-width": drug ? 5 : 3.4, "stroke-linecap": "round",
+        class: "win" }, gTop);
+      bar.addEventListener("mousemove", event => showTip(
+        `<strong>${esc(row[M.site_name])}</strong>${drug ? ` <span class="tagdrug">${esc(drug)}</span>` : ""}<br>` +
+        `${row[M.length]} nt &middot; ${esc(row[M.chemistry] || "chemistry unrecorded")}<br>` +
+        `<span class="r">reported</span> ${fmt(row[M.min_skip_pct], 1)}%&ndash;${fmt(row[M.max_skip_pct], 1)}%, ` +
+        `median ${fmt(row[M.median_skip_pct], 1)}%<br>` +
+        `<span class="r">${row[M.n_measurements]} measurement${row[M.n_measurements] === 1 ? "" : "s"} ` +
+        `across ${row[M.n_sources]} filing${row[M.n_sources] === 1 ? "" : "s"}</span>`, event));
+      bar.addEventListener("mouseleave", hideTip);
+      if (drug) {
+        // Two approved drugs can start at the same base (exon 53 holds
+        // viltolarsen and golodirsen, 21 and 25 nt from +36), so labels are
+        // staggered rather than stacked on top of each other.
+        const label = el("text", { x: mid, y: yTop(row[M.max_skip_pct]) - 7 - 14 * (drugsDrawn % 2),
+          "text-anchor": "middle", fill: "var(--drug)" }, gTop);
+        label.setAttribute("class", "lanelabel");
+        label.setAttribute("style", "fill:var(--drug);font-weight:600");
+        label.textContent = drug;
+        drugsDrawn += 1;
+      }
+    }
+    const axisLabel = el("text", { x: padL - 44, y: topH / 2, transform:
+      `rotate(-90 ${padL - 44} ${topH / 2})`, "text-anchor": "middle" }, gTop);
+    axisLabel.setAttribute("class", "lanelabel");
+    axisLabel.textContent = "reported skipping";
+  } else {
+    const t = el("text", { x: (padL + W - padR) / 2, y: topH / 2, "text-anchor": "middle",
+      fill: "var(--flag)" }, gTop);
+    t.setAttribute("class", "lanelabel");
+    t.setAttribute("style", "fill:var(--flag)");
+    t.textContent = "no located measurement for this exon \u2014 every window below is an extrapolation";
+  }
+
+  // --- bottom lane: our candidates
+  const gBot = el("g", {}, svg);
+  cands.forEach((row, index) => {
+    const isLead = exon.lead && row[C.name] === exon.lead;
+    const isSel = selected === row[C.name];
+    const colour = isLead ? "var(--lead)" : (row[C.passes] ? "var(--pass)" : "var(--flag)");
+    const bar = el("rect", {
+      x: x(row[C.start]), y: yBot(index) - 4,
+      width: Math.max(2, x(row[C.end]) - x(row[C.start])), height: 8,
+      rx: 2.5, fill: colour, class: "win",
+      "fill-opacity": selected && !isSel ? 0.3 : 1,
+      stroke: isSel ? "var(--ink)" : "none", "stroke-width": isSel ? 1.2 : 0,
+    }, gBot);
+    bar.addEventListener("mousemove", event => showTip(
+      `<strong>${esc(row[C.name])}</strong>${isLead ? ' <span class="taglead">documented lead</span>' : ""}<br>` +
+      `<strong>${esc(row[C.aso])}</strong><br>` +
+      `<span class="r">rank</span> ${row[C.rank]} of ${fmt(exon.candidates)} in this exon &middot; ` +
+      `${row[C.length]} nt<br>` +
+      `<span class="r">GC</span> ${fmt(row[C.gc] * 100, 0)}% &middot; ` +
+      `<span class="r">ESE</span> ${fmt(row[C.ese_density], 2)} &middot; ` +
+      `<span class="r">binding</span> ${fmt(row[C.binding_energy], 1)} kcal/mol` +
+      (row[C.flags] ? `<br><span class="flagged">flagged: ${esc(row[C.flags])}</span>` : ""), event));
+    bar.addEventListener("mouseleave", hideTip);
+    bar.addEventListener("click", () => selectCandidate(row[C.name]));
+  });
+  // the documented lead, when the heuristic does not put it in the top 25
+  if (exon.lead && !cands.some(row => row[C.name] === exon.lead)) {
+    const leadRow = (exon.lead.match(/^H\d+A\(([+-]\d+)([+-]\d+)\)$/) || []).slice(1).map(Number);
+    if (leadRow.length === 2) {
+      const s = leadRow[0] > 0 ? leadRow[0] - 1 : leadRow[0];
+      const e = leadRow[1] > 0 ? leadRow[1] : leadRow[1] + 1;
+      el("rect", { x: x(s), y: topH + gap, width: Math.max(2, x(e) - x(s)), height: botH,
+        fill: "var(--lead)", "fill-opacity": 0.14 }, gBot);
+      const t = el("text", { x: (x(s) + x(e)) / 2, y: topH + gap + botH - 4,
+        "text-anchor": "middle" }, gBot);
+      t.setAttribute("class", "lanelabel");
+      t.setAttribute("style", "fill:var(--lead)");
+      t.textContent = `documented lead ${exon.lead} \u2014 outside the top 25`;
+    }
+  }
+  const rankLabel = el("text", { x: padL - 44, y: topH + gap + botH / 2,
+    transform: `rotate(-90 ${padL - 44} ${topH + gap + botH / 2})`, "text-anchor": "middle" }, gBot);
+  rankLabel.setAttribute("class", "lanelabel");
+  rankLabel.textContent = "within-exon rank";
+  for (const index of [0, 9, 19].filter(i => i < cands.length)) {
+    const t = el("text", { x: padL - 8, y: yBot(index) + 4, "text-anchor": "end" }, gBot);
+    t.setAttribute("class", "lanelabel");
+    t.textContent = index + 1;
+  }
+
+  // --- x axis
+  const axis = el("g", { class: "axis" }, svg);
+  el("line", { x1: padL, x2: W - padR, y1: H - 32, y2: H - 32 }, axis);
+  const step = exon.length > 220 ? 50 : (exon.length > 90 ? 25 : 10);
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    el("line", { x1: x(v), x2: x(v), y1: H - 32, y2: H - 27 }, axis);
+    const t = el("text", { x: x(v), y: H - 15, "text-anchor": "middle" }, axis);
+    t.textContent = v;
+  }
+  const xlab = el("text", { x: (padL + W - padR) / 2, y: H - 1, "text-anchor": "middle" }, axis);
+  xlab.setAttribute("class", "lanelabel");
+  xlab.textContent = "position relative to the acceptor (nt) \u2014 0 is the first exonic base, " +
+    `${exon.length} the last`;
+
+  document.getElementById("mapcaption").textContent =
+    `Top: every published oligomer located in exon ${exon.exon} \u2014 the horizontal bar is the ` +
+    `oligo's own span, the vertical whisker the full range reported for it across filings. Those ` +
+    `ranges are not comparable with each other. Bottom: this repository's top ${cands.length} ` +
+    `candidate windows of ${fmt(exon.candidates)}, ranked inside this exon only. Hover anything.`;
+}
+
+/* ----------------------------------------------------------------- tables */
+function renderTables(exon) {
+  const cands = exon.candidates_top;
+  document.getElementById("candcount").textContent = `(of ${fmt(exon.candidates)})`;
+  document.getElementById("cands").innerHTML = cands.length ? (
+    "<thead><tr><th class='num'>#</th><th>site</th><th>sequence 5'&rarr;3'</th>" +
+    "<th class='num'>nt</th><th class='num'>GC</th><th class='num'>ESE</th>" +
+    "<th class='num'>score</th><th>design filter</th></tr></thead><tbody>" +
+    cands.map(row => {
+      const isLead = exon.lead && row[C.name] === exon.lead;
+      return `<tr data-name="${esc(row[C.name])}" aria-selected="${selected === row[C.name]}">` +
+        `<td class="num">${row[C.rank]}</td>` +
+        `<td class="seq${isLead ? " taglead" : ""}">${esc(row[C.name])}</td>` +
+        `<td class="seq">${esc(row[C.aso])}</td>` +
+        `<td class="num">${row[C.length]}</td>` +
+        `<td class="num">${fmt(row[C.gc] * 100, 0)}%</td>` +
+        `<td class="num">${fmt(row[C.ese_density], 2)}</td>` +
+        `<td class="num">${fmt(row[C.score], 3)}</td>` +
+        `<td class="${row[C.passes] ? "" : "flagged"}">${row[C.passes] ? "passes" :
+          esc(row[C.flags] || "flagged")}</td></tr>`;
+    }).join("") + "</tbody>"
+  ) : "";
+  for (const tr of document.querySelectorAll("#cands tbody tr")) {
+    tr.addEventListener("click", () => selectCandidate(tr.dataset.name));
+  }
+
+  const measured = exon.measured.slice().sort((a, b) => b[M.n_measurements] - a[M.n_measurements]);
+  document.getElementById("meascount").textContent =
+    `(${fmt(exon.measurements)} measurement${exon.measurements === 1 ? "" : "s"})`;
+  document.getElementById("meas").innerHTML = measured.length ? (
+    "<thead><tr><th>site</th><th class='num'>nt</th><th>chemistry</th>" +
+    "<th class='num'>median</th><th class='num'>reported range</th>" +
+    "<th class='num'>n</th><th class='num'>filings</th></tr></thead><tbody>" +
+    measured.map(row => `<tr>` +
+      `<td class="seq">${esc(row[M.site_name])}` +
+      (row[M.approved_drug] ? ` <span class="tagdrug">${esc(row[M.approved_drug])}</span>` : "") +
+      `</td>` +
+      `<td class="num">${row[M.length]}</td>` +
+      `<td>${esc(row[M.chemistry] || "\u2013")}</td>` +
+      `<td class="num">${fmt(row[M.median_skip_pct], 1)}%</td>` +
+      `<td class="num">${fmt(row[M.min_skip_pct], 1)}\u2013${fmt(row[M.max_skip_pct], 1)}%</td>` +
+      `<td class="num">${row[M.n_measurements]}</td>` +
+      `<td class="num">${row[M.n_sources]}</td></tr>`).join("") + "</tbody>"
+  ) : "<tbody><tr><td class='empty'>No measurement in the database could be located in this exon. " +
+      "Every candidate for it is an extrapolation from exons that were measured.</td></tr></tbody>";
+}
+
+function renderNotes(exon) {
+  const bits = [];
+  if (exon.notes) bits.push(esc(exon.notes));
+  if (exon.lead && exon.lead_rank && exon.lead_rank[0]) {
+    bits.push(`The documented lead <b>${esc(exon.lead)}</b> comes from the model fitted on the ` +
+      `measurement database. Under the rank-sum heuristic committed in this repository it ranks ` +
+      `<b>${esc(exon.lead_rank[0])} of ${esc(exon.lead_rank[1])}</b> passing candidates. The two ` +
+      `rankers are not variations on one ordering, and which is right is not established.`);
+  }
+  if (exon.best_hq_name) {
+    bits.push(`The absolute design rules pick <b>${esc(exon.best_hq_name)}</b> as this exon's best ` +
+      `high-quality acceptor-zone site. That is a third ranker again, and it disagrees with both ` +
+      `the others; it ranks exons by how many good sites they offer, never by how readily they skip.`);
+  }
+  const card = document.getElementById("notecard");
+  card.innerHTML = bits.length
+    ? "<h2>Notes for this exon</h2>" + bits.map(b => `<p style="margin-bottom:8px">${b}</p>`).join("")
+    : "";
+  card.style.display = bits.length ? "" : "none";
+}
+
+/* -------------------------------------------------------------- selection */
+function selectCandidate(name) {
+  selected = selected === name ? null : name;
+  const exon = BY_NUMBER.get(current);
+  renderMap(exon);
+  renderTables(exon);
+}
+
+function select(n) {
+  if (!BY_NUMBER.has(n)) return;
+  current = n;
+  selected = null;
+  const exon = BY_NUMBER.get(n);
+  document.getElementById("pick").value = String(n);
+  for (const button of document.querySelectorAll(".ex")) {
+    button.setAttribute("aria-pressed", Number(button.dataset.exon) === n ? "true" : "false");
+  }
+  renderHead(exon);
+  renderMap(exon);
+  renderTables(exon);
+  renderNotes(exon);
+  history.replaceState(null, "", "#exon-" + n);
+}
+
+/* ------------------------------------------------------------------- boot */
+const pick = document.getElementById("pick");
+pick.innerHTML = EXONS.map(e =>
+  `<option value="${e.exon}">exon ${e.exon} \u2014 ${e.length} nt, ${esc(e.frame)}</option>`).join("");
+pick.addEventListener("change", () => select(Number(pick.value)));
+document.getElementById("prev").addEventListener("click", () => select(Math.max(1, current - 1)));
+document.getElementById("next").addEventListener("click", () => select(Math.min(79, current + 1)));
+document.getElementById("order").addEventListener("change", renderStrip);
+document.addEventListener("keydown", event => {
+  if (event.target.tagName === "SELECT" || event.target.tagName === "INPUT") return;
+  if (event.key === "ArrowLeft") select(Math.max(1, current - 1));
+  if (event.key === "ArrowRight") select(Math.min(79, current + 1));
+});
+
+const theme = document.getElementById("theme");
+theme.addEventListener("click", () => {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  theme.setAttribute("aria-pressed", String(!dark));
+  theme.textContent = dark ? "dark mode" : "light mode";
+});
+
+const fromHash = Number((location.hash.match(/^#exon-(\d+)$/) || [])[1]);
+if (fromHash && BY_NUMBER.has(fromHash)) current = fromHash;
+renderStrip();
+select(current);
+window.addEventListener("resize", () => renderMap(BY_NUMBER.get(current)));
+</script>
+</body>
+</html>

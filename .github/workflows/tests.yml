@@ -29,24 +29,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,fold,model]"
 
-      # The 2.2 Mb RefSeqGene record is gitignored and rebuilt from NCBI.
-      # Cached so the normal run makes no network call at all.
-      - name: Cache the genomic reference
-        id: refcache
-        uses: actions/cache@v4
-        with:
-          path: |
-            data/reference/dmd_genomic.fa
-            data/reference/dmd_exon_spans.tsv
-          key: dmd-reference-NG_012232.1-${{ hashFiles('scripts/build_sequences.py') }}
-
-      - name: Build the genomic reference
-        if: steps.refcache.outputs.cache-hit != 'true'
-        # NCBI being unreachable must not read as a code failure. The tests that
-        # need the sequence skip themselves when it is absent, and the guard
-        # step below turns that skip into a failure on the default branch only.
-        continue-on-error: true
-        run: python scripts/build_sequences.py
+      # The 2.2 Mb NG_012232 RefSeqGene record is committed, so this run makes
+      # no network call and the sequence tests cannot silently skip. It used to
+      # be fetched from NCBI and cached; the guard below is kept because a
+      # missing reference still turns the whole sequence suite into skips.
 
       - name: Tests
         # -rs lists every skip, because a silent skip is how a test suite stops
@@ -54,9 +40,10 @@ jobs:
         run: python -m pytest -q -rs
 
       - name: Require the sequence tests to have run
-        # On main, a skipped sequence suite means the reference never built, and
-        # that is worth a red tick even though the code itself is fine.
-        if: github.ref == 'refs/heads/main'
+        # A skipped sequence suite means the committed reference went missing,
+        # and that is worth a red tick even though the code itself is fine.
+        # This ran on main only while the reference was fetched and could fail
+        # for NCBI's reasons; it is committed now, so it runs on every branch.
         run: |
           test -s data/reference/dmd_genomic.fa || {
             echo "::error::genomic reference missing, so the sequence, candidate and script tests did not run"
