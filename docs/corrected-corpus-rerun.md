@@ -121,21 +121,46 @@ peak skipping remains built-and-rejected. What the correction sharpens is why:
 corrected corpus, how high an exon's best reported skipping is tracks how many
 documents reported it more strongly than before.
 
-## What this does not change
+## The pipeline now runs on the corrected corpus
 
-The repository's committed evidence tables — `data/eskip/measured_sites.tsv`,
-`feature_profile.tsv`, `source_effect.tsv`, the per-exon site maps and the
-dashboard — are still built from the uncorrected export. I regenerated
-`feature_profile.tsv` on the corrected corpus to see whether it mattered:
-**every bin keeps its direction and its ordering**, with the bin means moving
-by at most 0.03. Nothing published changes qualitatively, so I left the
-production tables as they are rather than cascade a corpus change through the
-figures, the shortlist and the dashboard in the same pull request.
+Originally this change stopped at the analysis, leaving the repository's
+committed evidence tables built from the uncorrected export. That gap is
+closed: `data/eskip/measured_sites.tsv`, `feature_profile.tsv`,
+`source_effect.tsv`, `exon_measurement_counts.tsv` and
+`data/predictions/measurement_provenance.tsv` are all regenerated from the
+corrected corpus, and each one now carries a header line saying so. The
+figures built over them were rebuilt with them: `content-features.svg`,
+`position-effect.svg`, `evidence-density.svg` and all 78 per-exon site maps.
 
-Switching the whole pipeline onto the corrected corpus is a separate decision,
-and worth taking: it is the corpus we say we believe in, and the figures barely
-move. It should be its own change, with the figures and the dashboard
-regenerated together.
+`scripts/build_corrected_measurements.py` writes a whole corrected directory
+laid out exactly like the export's own, so pointing `--measurements` at it is
+the only change any script needs; none was modified.
+
+What moved, and what did not:
+
+- **`feature_profile.tsv` bin means move by at most 0.028**, and the shape of
+  every feature is preserved: the GC step at 0.45 and the ESE step at 0.40 are
+  still where they were, and the acceptor zone still beats the exon body.
+  **Two bins do cross the 0.5 line**, and both were sitting on it already:
+  the intronic `rel_pos` bin −0.2 to 0.0 moves 0.4951 → 0.5232, and the
+  `ese_density` bin 0.2 to 0.3 moves 0.5078 → 0.4982. Neither carries a claim —
+  0.495 and 0.508 were never "above" or "below" anything — but a reader
+  comparing the old figure with the new one would see those two bars swap
+  sides, so it is recorded here rather than left to be noticed.
+- `source_effect.svg` is **byte-identical**, because it plots golodirsen's site
+  and none of golodirsen's rows were excluded.
+- `feature-scoreboard.svg` is unchanged: it is built from the prediction
+  tables, not from the corpus.
+- The per-exon site maps lose the sites that were censored, non-DMD or
+  duplicated. Exon 79 is the only map that does not change.
+- **`exon_measurement_counts.tsv` falls hard in places**, and that is the point
+  of the exercise. Exon 3 goes from 17 measurements to 1, exon 10 from 22 to 8,
+  exon 2 from 96 to 45. Those exons were never as well evidenced as the counts
+  said.
+
+The candidate shortlist, the exon priority table and the approved-drug ranks
+are **untouched**, because the scoring function reads sequence only and never
+reads a measurement.
 
 ## Method, and what it cannot see
 

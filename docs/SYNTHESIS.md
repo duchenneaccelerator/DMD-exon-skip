@@ -9,6 +9,23 @@ Where each of these numbers comes from, what assay produced it, and which number
 may be compared with which: **[docs/data-provenance.md](data-provenance.md)**, over
 the machine-generated tables in `data/provenance/`.
 
+> **The corpus changed on 2026-12-23.** The pipeline now runs on the
+> **corrected** eSkip-Finder corpus: the source audit's exclusions applied by
+> `scripts/build_corrected_measurements.py`, leaving **4,058 usable valued rows
+> of 5,021** (530 censored "No skipping" table cells, 100 rows that are COL7A1
+> or mouse, 333 family duplicates). Every committed table and figure in this
+> repository is built from that corpus. Counts of 5,021 rows, 77 exons or 1,269
+> oligomers in the prose below describe the **uncorrected export** and are kept
+> so the correction stays visible; see
+> [`corrected-corpus-rerun.md`](corrected-corpus-rerun.md) for what moved and
+> what did not. The headline +0.331 did not move.
+>
+> **Read every cross-exon number below with this in front of it:** the
+> correction cuts the per-exon measured response from **49 exons to 17**, far
+> more than the 19% of rows removed, because dropping rows takes whole sources
+> below the five-row floor that response needs. No cross-exon claim here has
+> the power it looks like it has.
+
 **The honest state of things: we have a shortlist worth testing, not a
 predictor worth trusting.** Every negative result below is kept intact,
 because most of them cost us a feature we expected to work.
