@@ -31,6 +31,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from dmdskip.stats import ranks  # noqa: E402
+from dmdskip.stats import spearman  # noqa: E402
 from dmdskip.score import score_exon  # noqa: E402
 from dmdskip.sequence import load_genome  # noqa: E402
 
@@ -46,23 +48,6 @@ MIN_GC = 0.45
 MIN_ESE = 0.40
 MAX_REL_START = 0.20
 UPSTREAM_REACH = 10
-
-
-def spearman(a: list[float], b: list[float]) -> float:
-    def ranks(values: list[float]) -> list[float]:
-        order = sorted(range(len(values)), key=lambda i: values[i])
-        out = [0.0] * len(values)
-        for position, index in enumerate(order):
-            out[index] = float(position)
-        return out
-
-    ra, rb = ranks(a), ranks(b)
-    ma, mb = st.mean(ra), st.mean(rb)
-    num = sum((ra[i] - ma) * (rb[i] - mb) for i in range(len(a)))
-    den = (
-        sum((v - ma) ** 2 for v in ra) * sum((v - mb) ** 2 for v in rb)
-    ) ** 0.5
-    return num / den if den else float("nan")
 
 
 def read_table(path: Path) -> list[dict[str, str]]:
@@ -119,9 +104,9 @@ def measured_response(directory: Path) -> dict[int, tuple[float, int]]:
     for source, group in by_source.items():
         if len(group) < 5:
             continue
-        order = sorted(group, key=lambda item: item[1])
-        for position, (exon, _) in enumerate(order):
-            per_exon[exon].append(position / (len(order) - 1))
+        positions = ranks([value for _, value in group])
+        for (exon, _), position in zip(group, positions):
+            per_exon[exon].append(position / (len(group) - 1))
     return {
         exon: (st.mean(values), len(values))
         for exon, values in per_exon.items()

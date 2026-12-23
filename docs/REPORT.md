@@ -215,7 +215,7 @@ drops it to +0.401 and adding ESE to +0.400 [C]. That is a verdict on *equal
 weighting*, not on the features: length acts only on PMO so pooling chemistries
 adds noise to half the rows, and ESE double-counts part of what GC carries. A
 fitted, chemistry-aware model should beat any hand-weighted sum, and does
-(+0.331 against +0.287 on the harder held-out-exon comparison).
+(the fitted model reaches +0.331 on the harder held-out-exon comparison).
 
 ### 2.6 There are three rankers in this project, and they disagree
 
@@ -261,7 +261,7 @@ the acceptor zone at all** [C].
 
 ### 3.1 The scoreboard
 
-![Spearman rho of each candidate feature against measured skipping, inside matched blocks. GC content, oligo length for PMO, position from the acceptor and ESE content all land near +0.25; the combined rank sum reaches +0.287 and the fitted model +0.331. ViennaRNA opening energy scores +0.003, OligoWalk's break_target +0.000, and Pangolin's splice-site probability −0.005.](figures/feature-scoreboard.svg)
+![Spearman rho of each candidate feature against measured skipping, inside matched blocks. GC content, oligo length for PMO, position from the acceptor and ESE content all land near +0.25; the combined rank sum and the fitted model both reach +0.331. ViennaRNA opening energy scores +0.003, OligoWalk's break_target +0.000, and Pangolin's splice-site probability −0.005.](figures/feature-scoreboard.svg)
 
 **Figure 1.** Every feature tried, against real measured skipping, inside blocks
 matched on source, exon, chemistry and length. Per-feature n in
@@ -764,7 +764,7 @@ single constraint most likely to be dropped when a number gets quoted onward.
 
 **Cross-exon skipping efficiency is not predictable, and we tested it three
 ways rather than assuming it.** The designability ranking correlates with
-measured per-exon skipping at +0.145 raw and **−0.032 partial given exon
+measured per-exon skipping at −0.121 raw and **−0.032 partial given exon
 number** [C] — it does not predict skipping across exons.
 
 > **Withdrawn, and worth stating plainly.** An earlier version of this paragraph

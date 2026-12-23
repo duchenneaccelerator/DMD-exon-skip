@@ -32,7 +32,7 @@ splicing enhancer content.
 
 ![What predicts skipping and what does not](docs/figures/feature-scoreboard.svg)
 
-The combined ranking correlates with measured efficiency at **rho 0.287**.
+The combined ranking correlates with measured efficiency at **rho 0.331**.
 That is a useful hypothesis generator and not a predictor.
 
 **Position from the acceptor is the strongest single factor**, and it is the

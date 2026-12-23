@@ -29,6 +29,7 @@ from dmdskip.features.accessibility import (  # noqa: E402
     features_for as accessibility_for,
 )
 from dmdskip.sequence import load_genome  # noqa: E402
+from dmdskip.stats import ranks  # noqa: E402
 
 APPROVED = {
     "eteplirsen": (51, "CTCCAACATCAAGGAAGATGGCATTTCTAG"),
@@ -47,12 +48,15 @@ SCHEMES = {
 }
 
 
-def rank_vector(values: list[float], descending: bool) -> list[int]:
-    order = sorted(range(len(values)), key=lambda i: values[i], reverse=descending)
-    ranks = [0] * len(values)
-    for position, index in enumerate(order):
-        ranks[index] = position
-    return ranks
+def rank_vector(values: list[float], descending: bool) -> list[float]:
+    """Tie-averaged ranks, 0 = best.
+
+    ESE density is a fraction over a handful of hexamers, so hundreds of
+    candidates share a value. Breaking those ties by array index would rank
+    them by position along the exon, which is a different feature.
+    """
+    signed = [-v for v in values] if descending else list(values)
+    return ranks(signed)
 
 
 def evaluate() -> dict[str, dict[str, float]]:
