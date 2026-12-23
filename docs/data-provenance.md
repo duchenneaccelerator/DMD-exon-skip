@@ -126,10 +126,15 @@ litigated *Nippon Shinyaku v. Sarepta* to a $115.2 M verdict in December 2024.
 | Sarepta, US/2020/0377886 (where it is a comparator) | 24 | 1.21 – 26.26 |
 | BioMarin, JP/2019/522972 | 4 | 0.06 – 0.21 |
 
-A spread of nearly four orders of magnitude for the same twenty-five bases. Note the pattern
-inside Sarepta's own filings: 60–90% when the molecule is the invention, 1–26% when it is the
-thing being beaten. **This is not noise and it is not a condition effect — it is an authorship
-effect, and it is larger than every sequence feature we have measured put together.**
+A spread of nearly four orders of magnitude for the same twenty-five bases, larger than every
+sequence feature we have measured put together. There is a pattern inside Sarepta's own filings
+— 60–90% when the molecule is the invention, 1–26% when it is the thing being beaten — and an
+earlier version of this document called that an **authorship** effect. **That reading is
+withdrawn.** The same flip is a difference in conditions: the high value is a PMO electroporated
+into RD cells at 25 µM, the low one free uptake into healthy myoblasts. Which document a row
+came from and what conditions it records absorb the *same* 0.250 of the variance in logit
+Skip[%] and cannot be separated, so the honest claim is narrower: **compare nothing across
+filings.** See [eskip-source-audit.md](eskip-source-audit.md).
 
 This is why the fitted model has a negative R² on held-out exons, and why no amount of further
 modelling on this corpus will fix it. There is no stable absolute scale to learn.
