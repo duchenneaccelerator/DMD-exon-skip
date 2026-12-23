@@ -162,7 +162,7 @@ REGISTRY: list[dict[str, str]] = [
         "locator": "ftp.ncbi.nlm.nih.gov / E-utilities, fetched by scripts/build_sequences.py",
         "access_route": "NCBI over the allowed network path",
         "licence_or_limits": "US Government public domain",
-        "held_in": "rebuilt on demand; gitignored, cached by CI",
+        "held_in": "data/reference/dmd_genomic.fa (committed); refetchable from NCBI",
         "count_file": str(ROOT / "data" / "reference" / "dmd_exon_spans.tsv"),
         "records": "79",
         "records_tag": "computed",

@@ -5,6 +5,5 @@ __pycache__/
 venv/
 *.egg-info/
 .DS_Store
-data/reference/dmd_genomic.fa
 data/mfass/snv_data_clean.txt
 data/mfass/mfass_snv.tsv

@@ -3,7 +3,7 @@
 
 Writes two files into data/reference/:
 
-  dmd_genomic.fa        NG_012232.1, the 2.23 Mb DMD RefSeqGene (gitignored)
+  dmd_genomic.fa        NG_012232.1, the 2.23 Mb DMD RefSeqGene (committed)
   dmd_exon_spans.tsv    genomic span of each of the 79 exons of Dp427m
 
 NG_012232 is used because it is oriented 5'->3' along the gene, so no strand

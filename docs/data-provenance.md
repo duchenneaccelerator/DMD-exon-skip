@@ -254,3 +254,12 @@ Before quoting any number out of this project, look up its source row and carry 
   behind them. The model is most confident precisely where it has least evidence — which is how
   it came to promote wholly intronic windows, backed by three measurements from two molecules
   both reading zero, to the top of every exon.
+
+## Audit of the sources themselves (December 2026)
+
+This document says where the numbers come from. A follow-up,
+**[docs/eskip-source-audit.md](eskip-source-audit.md)**, went back to the
+original filings and asked whether the numbers say what the filings say. It
+revises headline finding 1, identifies 100 usable rows that are not human DMD,
+530 that are a categorical "No skipping" rendered as a measured 0.00%, and 517
+that are the same measurement counted twice across one patent family.
