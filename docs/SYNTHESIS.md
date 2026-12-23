@@ -17,24 +17,37 @@ because most of them cost us a feature we expected to work.
 
 ## The five findings that should change your mind
 
-### 1. Reported skipping efficiency depends more on who filed the patent than on the sequence [S]
+### 1. Reported skipping efficiency depends more on the assay than on the sequence [S][C]
+
+> **Revised December 2026 after reading the original filings.** This finding
+> used to read "depends more on who filed the patent". That attribution does
+> not survive the audit — see **[docs/eskip-source-audit.md](eskip-source-audit.md)**.
 
 Golodirsen appears 54 times in the eSkip-Finder database and is reported
-anywhere from **0.1% to 90.5%** skipping. High in Sarepta's own 2014 filing
-where it is the subject (60–90%), low in Sarepta's later filings where it is
-the comparator (1–26%), and 0.2% in BioMarin's. Viltolarsen shows the mirror
-image. Each applicant shows its own molecule favourably and its rival's under
-the house assay.
+anywhere from **0.06% to 90.5%** skipping. But the extremes are not the same
+experiment. Sarepta's 90.5% is a **PMO** in **RD cells** at **25 µM**;
+BioMarin's 0.06% is a **2'OMe** in **immortalised myoblasts** at **0.8 µM**.
+Different molecule class, different cells, a 30-fold dose gap — all of it
+recorded in the export itself.
 
-This is not noise around a true value. It is a systematic per-source offset
-larger than any sequence feature we measured. Any analysis that pools absolute
-percentages across sources is mostly measuring patent authorship. Everything
-downstream in this repo blocks on `(source, exon, chemistry, length)` and
-correlates within blocks for this reason.
+Within exon, across 5,021 usable rows, the reporting document absorbs 0.250 of
+the variance in logit Skip[%] and the recorded conditions (chemistry, delivery,
+cell type) absorb **the same** 0.250; each adds only ~0.03 over the other. The
+two are collinear to the point of being interchangeable, because nearly every
+document uses one chemistry in one cell type. **The data cannot tell
+"who filed it" apart from "what they did", and we should stop claiming it can.**
 
-The practical consequence: **published skipping percentages are not
-comparable across papers or patents, and should not be used to rank molecules
-from different filings against each other.**
+The top end of that Golodirsen range is worse than confounded: the four values
+59.9–90.5% are attributed to a sequence US 2014/0315977 A1 never reports
+testing. Golodirsen's 25-mer is SEQ ID NO: 14 there, and SEQ ID NO: 14 appears
+only in the claims — not in Example 1's panel, not in any figure legend.
+
+The practical consequence is unchanged and still the operative rule:
+**published skipping percentages are not comparable across papers or patents,
+and should not be used to rank molecules from different filings against each
+other.** Everything downstream in this repo blocks on
+`(source, exon, chemistry, length)` and correlates within blocks for this
+reason. What has changed is why: it is the assay, not the author.
 
 ### 2. Thermodynamic accessibility does not predict skipping [C]
 
