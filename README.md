@@ -50,14 +50,31 @@ rho -0.005 against real data. See the synthesis.
 ### Rank candidates for every exon
 
 ```bash
-python scripts/rank_all_exons.py --top 20
+python scripts/rank_all_exons.py --top 25
 ```
 
 About 80 seconds for all 79 exons. Writes:
 
-- `data/predictions/ranked_candidates.tsv` — top candidates per exon with
+- `data/predictions/ranked_candidates.tsv` — top 25 candidates for every one of the 79 exons, with
   every feature
 - `data/predictions/exon_summary.tsv` — one row per exon
+
+### Which exons should we go after first?
+
+```bash
+python scripts/build_eskip_exon_counts.py /path/to/eskip_measurements.tsv
+python scripts/build_exon_priority.py
+```
+
+Writes `data/predictions/exon_priority.tsv` (and the same rows as `.json`):
+**one row per exon, joining prevalence, frame, domain, design slack and
+measurement support into a single sortable table**, with a tier under the
+current strategy. See [`docs/exon-priority-table.md`](docs/exon-priority-table.md)
+for what each column means and what it may not be used for.
+
+The first script needs the eSkip-Finder export, which is not in this repository
+(see [`docs/eskip-data.md`](docs/eskip-data.md)); the derived counts it writes
+are committed, so the second script runs from a clean clone.
 
 ### Which exon should I skip for this patient?
 
@@ -147,12 +164,16 @@ scripts/
   benchmark_features.py               feature families vs approved drugs
   export_features_for_measurements.py features keyed on aso_id
   umd_dmd_table1.py                   UMD-DMD prevalence parsing
+  calibrate_skippability_rules.py     thresholds, derived from measurements
+  build_exon_skippability.py          cross-exon designability ranking
+  validate_exon_skippability.py       what that ranking does and does not support
   build_provenance.py                 the source registry
-  build_eskip_source_table.py         per-document bibliography of the corpus
 
 docs/
   SYNTHESIS.md            start here
   exon-prioritization.md  which exons to target first, and why
+  exon-skippability.md    ranking all 79 exons by design options, and why
+                          cross-exon skipping efficiency is not predictable
   data-provenance.md      where every number comes from, and what may be
                           compared with what
 
@@ -162,8 +183,8 @@ data/
   validation/             known-ASO set and the OligoWalk benchmark
   prevalence/             UMD-DMD mutation prevalence
   predictions/            ranked candidates for all 79 exons
-  provenance/             one row per source, and the 105 documents behind
-                          the measurement corpus
+  provenance/             one row per source: citation, licence, assay,
+                          and what each number means
 ```
 
 ## Design notes

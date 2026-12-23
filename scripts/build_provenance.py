@@ -89,24 +89,24 @@ REGISTRY: list[dict[str, str]] = [
     {
         "source_id": "eskip-sources-table",
         "category": "derived table",
-        "name": "Per-document bibliography and condition summary of the eSkip export",
-        "producer": "this project (scripts/build_eskip_source_table.py)",
+        "name": "Per-document bibliography and condition summary of the eSkip corpus",
+        "producer": "this project (scripts/describe_measurement_provenance.py)",
         "citation": "derived from eskip-finder-export",
-        "locator": "data/provenance/eskip_sources.tsv",
+        "locator": "data/predictions/measurement_provenance.tsv",
         "access_route": "computed",
         "licence_or_limits": "aggregate statistics and public bibliographic metadata only; no sequence and no individual measurement, so it is publishable under the standing rule",
         "held_in": "repo",
-        "count_file": str(ROOT / "data" / "provenance" / "eskip_sources.tsv"),
+        "count_file": str(ROOT / "data" / "predictions" / "measurement_provenance.tsv"),
         "records": "105",
         "records_tag": "computed",
         "record_unit": "source documents behind the measurement rows (97 patent filings or families, 7 journal articles, 1 unattributed)",
         "assay": "not applicable",
         "biological_system": "not applicable",
         "delivery": "not applicable",
-        "concentration": "per-document min and max are columns of the table",
-        "what_the_number_means": "counts, condition mixes and summary percentages per source document",
+        "concentration": "per-document min and max over usable rows are columns of the table",
+        "what_the_number_means": "row, oligomer and exon counts cover every exported row; the condition and skipping columns cover the usable rows alone",
         "used_for": "deciding which measurements may be compared with which",
-        "key_limitation": "one row can name a whole patent family; the first member is used as the id, so family members are not counted separately",
+        "key_limitation": "one row can name a whole patent family, and family members are not resolved, so per-source offsets may be double-counted across continuations of one filing",
     },
     {
         "source_id": "eskip-features",
@@ -568,11 +568,11 @@ REGISTRY: list[dict[str, str]] = [
 
 
 def count_rows(path: Path, header: bool = True) -> int | None:
-    """Count data rows in a TSV, or None if the file is absent."""
+    """Count data rows in a TSV, ignoring comment lines, or None if absent."""
     if not path.exists():
         return None
     with path.open(encoding="utf-8") as fh:
-        n = sum(1 for _ in fh)
+        n = sum(1 for line in fh if not line.startswith("#"))
     return max(n - 1, 0) if header else n
 
 

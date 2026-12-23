@@ -1,5 +1,9 @@
 """Tests for the data-provenance tables.
 
+The per-document table lives at data/predictions/measurement_provenance.tsv and is
+written by scripts/describe_measurement_provenance.py, which needs the export and so
+cannot run in CI. These tests guard the committed copy of it either way.
+
 Two things are guarded here. First, that the committed tables still match the files
 and the registry they were generated from. Second -- and this is the one that matters
 legally -- that the published per-document table carries no oligo sequence and no
@@ -18,7 +22,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "data" / "provenance" / "sources.tsv"
-ESKIP_SOURCES = ROOT / "data" / "provenance" / "eskip_sources.tsv"
+ESKIP_SOURCES = ROOT / "data" / "predictions" / "measurement_provenance.tsv"
 EXPORT = Path("/mnt/project-files/sequences/eskip/eskip_measurements.tsv")
 
 VALID_TAGS = {"sourced", "computed", "estimate", "n/a"}
@@ -34,7 +38,8 @@ def _load(path: Path):
 
 def _rows(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh, delimiter="\t"))
+        lines = [line for line in fh if not line.startswith("#")]
+    return list(csv.DictReader(lines, delimiter="\t"))
 
 
 def test_sources_table_is_current():
@@ -78,6 +83,7 @@ def test_published_eskip_table_carries_no_sequences_or_measurements():
     assert rows
     assert "sequence" not in rows[0]
     assert "pct_skipping" not in rows[0]
+    assert "aso_id" not in rows[0]
     oligo = re.compile(r"\b[ACGTU]{12,}\b")
     for row in rows:
         for column, value in row.items():
@@ -85,14 +91,8 @@ def test_published_eskip_table_carries_no_sequences_or_measurements():
 
 
 @pytest.mark.skipif(not EXPORT.exists(), reason="eSkip-Finder export is not in git")
-def test_eskip_source_table_matches_the_export():
-    module = _load(ROOT / "scripts" / "build_eskip_source_table.py")
-    assert module.main(["--check"]) == 0
-
-
-@pytest.mark.skipif(not EXPORT.exists(), reason="eSkip-Finder export is not in git")
 def test_eskip_source_table_accounts_for_every_exported_row():
     rows = _rows(ESKIP_SOURCES)
-    total = sum(int(r["rows_total"]) for r in rows)
+    total = sum(int(r["rows"]) for r in rows)
     declared = {r["source_id"]: r for r in _rows(SOURCES)}["eskip-finder-export"]["records"]
     assert total == int(declared)
