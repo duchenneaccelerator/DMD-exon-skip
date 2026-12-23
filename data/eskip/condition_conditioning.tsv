@@ -1,0 +1,8 @@
+comparison	exons_improved	exons_compared	median_delta_exon_rho	panels_improved	panels_compared	median_delta_panel_rho	sign_test_p_panels
+sequence+conditions+cell - sequence+source	6	11	+0.0382	84	160	+0.0099	0.5801
+sequence+conditions+cell - sequence	7	11	+0.1183	93	160	+0.0722	0.0478
+sequence+conditions+cell+source - sequence+conditions+cell	9	11	+0.0515	92	160	+0.0235	0.0687
+sequence+conditions+cell - sequence+conditions	7	11	+0.0277	78	160	+0.0000	0.8126
+sequence+dose - sequence	7	11	+0.0968	85	160	+0.0232	0.4769
+sequence+source - sequence	9	11	+0.0892	84	160	+0.0261	0.5801
+conditions+cell (no sequence) - sequence	6	10	+0.0863	11	16	+0.1341	0.2101

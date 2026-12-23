@@ -1,0 +1,12 @@
+field	export_column	rows_with_value	rows_total	coverage_pct	distinct_values
+chemistry	chemistry	4058	4058	100.0	7
+concentration	concentration_uM	3839	4058	94.6	28
+delivery	delivery	4058	4058	100.0	4
+transfection_reagent	transfection_reagent	1284	4058	31.6	27
+cell_type	cell_type	4058	4058	100.0	74
+species	species	4058	4058	100.0	1
+time_point	(none)	0	4058	0.0	0
+assay_readout	(none)	0	4058	0.0	0
+normalisation	(none)	0	4058	0.0	0
+replicates	(none)	0	4058	0.0	0
+differentiation_protocol	(none)	0	4058	0.0	0
