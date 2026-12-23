@@ -33,7 +33,8 @@ splicing enhancer content.
 ![What predicts skipping and what does not](docs/figures/feature-scoreboard.svg)
 
 The combined ranking correlates with measured efficiency at **rho 0.331**.
-That is a useful hypothesis generator and not a predictor.
+That is a useful hypothesis generator and not a predictor. Treat its output as
+a wet-lab panel to test, not a decision.
 
 **Position from the acceptor is the strongest single factor**, and it is the
 one the dashboard is built around:
@@ -50,8 +51,10 @@ all written to hold to them.
    on the available data will not fix that: predicting an absolute percentage
    has negative R² on held-out exons for every feature set tried.
 2. **Reported skipping is not comparable across filings.** The same molecule
-   is reported from 0.06% to 90.50% depending on who filed the patent — a
-   per-source offset larger than any sequence feature measured here.
+   is reported from 0.06% to 90.50% across filings — a per-source offset larger
+   than any sequence feature measured here. It is an assay effect, not an
+   authorship effect: source and recorded conditions explain the same variance
+   and the data cannot tell them apart.
    Everything downstream blocks on `(source, exon, chemistry, length,
    concentration, delivery, cell type)` for that reason.
 3. **Check the evidence before trusting a rank.** Four exons hold about two
@@ -245,11 +248,11 @@ scripts/
   build_exon_skippability.py          cross-exon designability ranking
   validate_exon_skippability.py       what that ranking does and does not support
   build_provenance.py                 the source registry
+  fetch_mfass.py                      download the MFASS variant table
+  analyse_mfass.py                    our design rules vs an independent assay
   build_figures.py                    every figure in docs/REPORT.md
   build_exon_priority_page.py         the browsable priority table
   build_exon_dashboard.py             the per-exon dashboard
-  fetch_mfass.py                      download the MFASS variant table
-  analyse_mfass.py                    our design rules vs an independent assay
 
 docs/
   SYNTHESIS.md            the findings
