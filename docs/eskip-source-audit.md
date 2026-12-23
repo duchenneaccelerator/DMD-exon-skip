@@ -236,6 +236,19 @@ could not resolve whether these came from the figures or from elsewhere.
 7. **The corpus's own reproducibility is ~10-fold** where it can be measured at
    all. No model fitted on it can be calibrated to better than that.
 
+## These exclusions have now been applied
+
+Recommendations 3, 4 and 5 above are implemented in
+`scripts/build_corrected_measurements.py`, which drops the 530 censored rows,
+the 100 non-DMD rows and 333 redundant rows, leaving **4,058 usable valued rows
+of 5,021**. Every correlation the project quotes has been re-run on that
+corpus; the before/after table is `data/eskip/corrected_corpus_rerun.tsv` and
+the write-up is [docs/corrected-corpus-rerun.md](corrected-corpus-rerun.md).
+
+The short version: the committed scoring function is **+0.331 before and after**
+and the five rules keep their cut points, while the five exons with a peak of
+0% turn out to be censored table cells and disappear.
+
 ## Method, and what it cannot see
 
 Documents were read from Google Patents full text and figure images

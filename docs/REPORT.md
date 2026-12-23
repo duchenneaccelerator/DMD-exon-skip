@@ -775,7 +775,14 @@ and is withdrawn; the mechanism is still real, the effect is just small. A
 "peak skipping" index was built and **rejected**: eight exons tie at exactly
 100% (one of them on three oligomers from two filings), five sit at 0% (one of
 them on a single oligomer), and only 30 of 79 exons have five or more oligomers
-from three or more sources [C]. Do not revive it.
+from three or more sources [C]. Do not revive it. **Correction: those five
+zeros are withdrawn** — re-running on the corpus the source audit leaves
+behind, every valued row for all five exons is a censored "No skipping" table
+cell, so after correction no exon has a peak of 0% at all
+([docs/corrected-corpus-rerun.md](corrected-corpus-rerun.md)). Measurement
+count moves from −0.127 to +0.032 in the same re-run, flipping sign; both are
+nothing, and it should not be quoted in either direction. The headline +0.331
+is unchanged by that re-run, to three decimal places.
 
 **Exon-level splice-site strength looked real and collapsed.** −0.27 raw, −0.12
 given exon number, sign-flipped on the better-measured half [C]. Not used. Do
