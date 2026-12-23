@@ -2,11 +2,17 @@
 
 ## Where the data is, and why it is not here
 
-The eSkip-Finder database (https://eskip-finder.org) carries no licence, and the
-site's `robots.txt` is a blanket `User-agent: * / DisAllow: /`, so it must not be
-crawled. The copy we work from was exported by the project owner through the
-site's own export button, as a human user of the site. That is legitimate, but it
-does not give us redistribution rights.
+The eSkip-Finder database (https://eskip-finder.org) carries no licence, and we
+do not crawl it. The copy we work from was exported by the project owner through
+the site's own export button, as a human user of the site. That is legitimate,
+but it does not give us redistribution rights.
+
+**We have never read the site's `robots.txt`.** An earlier version of this
+paragraph stated its contents as fact. It does not describe anything anyone here
+has seen: the host is unreachable from this environment, the container proxy
+blocks it, and `WebFetch` returned `robots_disallowed` without content. The rule
+not to crawl the site stands on the absence of a licence and on the export route
+already being the sanctioned one, not on a file nobody has opened.
 
 **The raw CSV and the cleaned table therefore live in project files, not in this
 repository**, under `sequences/eskip/`. Only the code and the derived statistics
