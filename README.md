@@ -164,10 +164,15 @@ scripts/
   benchmark_features.py               feature families vs approved drugs
   export_features_for_measurements.py features keyed on aso_id
   umd_dmd_table1.py                   UMD-DMD prevalence parsing
+  calibrate_skippability_rules.py     thresholds, derived from measurements
+  build_exon_skippability.py          cross-exon designability ranking
+  validate_exon_skippability.py       what that ranking does and does not support
 
 docs/
   SYNTHESIS.md            start here
   exon-prioritization.md  which exons to target first, and why
+  exon-skippability.md    ranking all 79 exons by design options, and why
+                          cross-exon skipping efficiency is not predictable
 
 data/
   reference/              DMD transcript and genomic references
