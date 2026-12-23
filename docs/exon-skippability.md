@@ -569,57 +569,18 @@ Prevalence figures referenced in §1 come from Leckie, Zia & Yokota 2024,
 
 ---
 
-## 8. Glossary
+## 8. Terms
 
-For a reader who knows the biology but not this project's shorthand.
+The biology and feature terms used here — acceptor and donor, splice site strength,
+duplex binding energy, folding accessibility, Pangolin, ESE density, and why candidate
+windows reach into the flanking introns — are explained with diagrams in the project's
+[visual explainer](https://claude.ai/artifact/VfJLTJRHUypbSHASQF9K5Z).
 
-**Acceptor and donor.** An intron is removed at two ends. The **donor** (5′ splice
-site) is where the exon ends and the intron begins, marked by a near-invariant GT.
-The **acceptor** (3′ splice site) is where the intron ends and the next exon begins,
-marked by AG, preceded by a polypyrimidine tract and a branch point. Acceptor and
-intron are not alternatives: the acceptor is the junction at the intron's downstream
-end. **Splice site strength** is how closely a site matches the consensus the
-spliceosome recognises; weak sites are recognised less reliably, which is in
-principle what makes an exon skippable.
+Two statistical terms, because they carry the argument in this document:
 
-**Why "50 bp into each intron".** Candidate windows here run from 30 nt inside the
-upstream intron to 30 nt inside the downstream one, so that junction-crossing
-windows exist at all. Casimersen, an approved drug, starts 3 nt before its exon and
-binds across the acceptor junction; an exon-only search would never have proposed
-it. "50 bp" is the same point with a rounder number. It is a search boundary, not a
-target: R2 then requires ≥ 6 exonic bases, because wholly intronic windows have
-three measurements in the whole database and both molecules gave 0%.
-
-**Duplex, and duplex binding energy.** The oligo is single-stranded and binds its
-target by Watson–Crick pairing; the two strands together are a **duplex**. The
-duplex binding energy is the free energy released when they pair, more negative
-being tighter. It correlates with GC content at **−0.993**, because G–C pairs have
-three hydrogen bonds and A–T have two, so in practice it is base composition in a
-thermodynamic coat.
-
-**RNA folding accessibility.** Pre-mRNA folds back on itself into hairpins and
-loops. The premise behind most ASO design tools is that an oligo cannot bind a site
-already paired inside a hairpin, so the energy needed to open the site should
-predict efficacy. Measured four times — ViennaRNA, OligoWalk, our own fitted model —
-it correlates with skipping at zero. The likely reason is that folding is computed
-on a static sequence, while the real pre-mRNA is being transcribed, coated in
-protein and spliced as it goes.
-
-**Pangolin.** A deep-learning splice-site predictor: given genomic sequence it
-returns, per position, the probability of use as a splice site. Added here because
-weak splice sites ought to mean skippable exons; as a per-oligo feature it scores
-**−0.005** against measured skipping. Kept only because, run on our reference, it
-independently recovers exon 51's true boundaries and so cross-checks our annotation.
-
-**ESE and ESE density.** Exonic splicing enhancers are short sequences inside an exon
-that SR proteins bind to tell the spliceosome "this is an exon, include it". Blocking
-them with an oligo is the mechanism these drugs work by. ESE density is the fraction
-of 6-base windows in a target site scoring as enhancers in the ESRseq table of
-Ke et al. 2011.
-
-**Spearman correlation (rho).** A number from −1 to +1 for how well two quantities
-agree in rank order, not in value. Used throughout because our scores are ordinal:
-they say which site is better, never by how much.
+**Spearman correlation (rho).** A number from −1 to +1 for how well two quantities agree
+in rank order, not in value. Used throughout because our scores are ordinal: they say
+which site is better, never by how much.
 
 **R² on held-out exons.** How much of the variation a model explains on data it never
 saw. Zero means no better than always guessing the average; negative means worse than
