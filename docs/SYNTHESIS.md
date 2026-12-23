@@ -342,8 +342,13 @@ reproduce their published coordinate names exactly — eteplirsen
 casimersen `H45A(-3+19)` — which validates the exon spans, orientation,
 sense/antisense convention and exon-relative numbering in one go.
 
-Casimersen ranks 1st of 215 in exon 45 and golodirsen 14th of 1,003 in exon
-53. **Eteplirsen ranks near the 60th percentile under every scheme tried**,
+Casimersen ranks 8th of 1,067 candidates in exon 45 and golodirsen 18th of
+1,247 in exon 53 [C] — generated into
+`data/predictions/approved_drug_ranks.tsv` by `scripts/locate_approved_drugs.py`
+rather than quoted, because the earlier hand-written pair (1 of 215, 14 of
+1,003) was computed under an exon-only candidate scope and went stale when the
+scan started searching into the introns, which it must do for casimersen to be
+generated at all. **Eteplirsen ranks near the 64th percentile under every scheme tried**,
 and that is probably correct rather than a failure: eteplirsen is the weakest
 of the four clinically, with dystrophin restoration around 1% of normal and a
 contested accelerated approval, and published exon 51 panels contain sequences
