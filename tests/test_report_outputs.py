@@ -192,3 +192,53 @@ class TestDashboard:
     def test_the_page_states_what_it_may_not_claim(self, page):
         assert "predicted skipping percentage" in page
         assert "ordinal rank" in page
+
+
+class TestProseMatchesTheGeneratedRanks:
+    """The prose quotes ranks that only the tables should own.
+
+    Regenerating the ranked candidates moves these by a place or two, and the
+    markdown does not move with them. This happened in PR #24: averaging rank
+    ties inside the scoring function shifted eteplirsen from 860 to 857 and
+    exon 34's lead from 342 to 341, and four documents went on quoting the old
+    figures. Anywhere a document names one of these coordinates on the same
+    line as an "N of M", the N and the M must be the ones in the table.
+    """
+
+    RANKED = (
+        ("predictions/approved_drug_ranks.tsv", "rank_all", "of_all_candidates"),
+        ("predictions/approved_drug_ranks.tsv", "rank_passing", "of_passing_candidates"),
+        ("predictions/documented_lead_ranks.tsv", "heuristic_rank", "of_passing_candidates"),
+    )
+
+    @staticmethod
+    def _expected() -> dict[str, set[tuple[int, int]]]:
+        """coordinates -> every (rank, total) pair the tables support."""
+        pairs: dict[str, set[tuple[int, int]]] = {}
+        for name, rank_key, total_key in TestProseMatchesTheGeneratedRanks.RANKED:
+            for row in read_tsv(DATA / name):
+                key = row.get("coordinates") or row["documented_lead"]
+                pairs.setdefault(key, set()).add((int(row[rank_key]), int(row[total_key])))
+        return pairs
+
+    def test_no_document_quotes_a_stale_rank(self):
+        expected = self._expected()
+        quoted = re.compile(r"\b([\d,]+) of ([\d,]+)\b")
+        stale: list[str] = []
+        checked = 0
+        for path in sorted((REPO / "docs").glob("*.md")) + [REPO / "README.md"]:
+            for number, line in enumerate(path.read_text().splitlines(), start=1):
+                for coordinates, pairs in expected.items():
+                    if coordinates not in line:
+                        continue
+                    for rank, total in quoted.findall(line):
+                        found = (int(rank.replace(",", "")), int(total.replace(",", "")))
+                        checked += 1
+                        if found not in pairs:
+                            stale.append(
+                                f"{path.relative_to(REPO)}:{number}: {coordinates} "
+                                f"quoted as {found[0]} of {found[1]}; the table says "
+                                + " or ".join(f"{r} of {t}" for r, t in sorted(pairs))
+                            )
+        assert not stale, "stale ranks in prose:\n" + "\n".join(stale)
+        assert checked, "the scan matched nothing, so it is not guarding anything"
