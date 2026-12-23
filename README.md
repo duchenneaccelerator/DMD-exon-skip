@@ -51,8 +51,10 @@ all written to hold to them.
    on the available data will not fix that: predicting an absolute percentage
    has negative R² on held-out exons for every feature set tried.
 2. **Reported skipping is not comparable across filings.** The same molecule
-   is reported from 0.06% to 90.50% depending on who filed the patent — a
-   per-source offset larger than any sequence feature measured here.
+   is reported from 0.06% to 90.50% across filings — a per-source offset larger
+   than any sequence feature measured here. It is an assay effect, not an
+   authorship effect: source and recorded conditions explain the same variance
+   and the data cannot tell them apart.
    Everything downstream blocks on `(source, exon, chemistry, length,
    concentration, delivery, cell type)` for that reason.
 3. **Check the evidence before trusting a rank.** Four exons hold about two
