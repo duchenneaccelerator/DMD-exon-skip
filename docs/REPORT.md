@@ -214,8 +214,13 @@ Equal weighting is not free either. GC + position scores +0.436; adding length
 drops it to +0.401 and adding ESE to +0.400 [C]. That is a verdict on *equal
 weighting*, not on the features: length acts only on PMO so pooling chemistries
 adds noise to half the rows, and ESE double-counts part of what GC carries. A
-fitted, chemistry-aware model should beat any hand-weighted sum, and does
-(+0.331 against +0.287 on the harder held-out-exon comparison).
+fitted, chemistry-aware model should beat any hand-weighted sum. **It no longer
+does.** On 2026-12-23 a rank tie-breaking bug was fixed across the repository
+(see section 2.7): the committed rank sum rises from +0.287 to **+0.331**, and
+the fitted model's held-out within-exon ranking is **+0.326**. The two are
+level. They are not measured the same way — different blocking, different
+subsets of the data — so this is not evidence that the heuristic is better, only
+that the reason for preferring the fitted model got weaker.
 
 ### 2.6 There are three rankers in this project, and they disagree
 
@@ -261,7 +266,7 @@ the acceptor zone at all** [C].
 
 ### 3.1 The scoreboard
 
-![Spearman rho of each candidate feature against measured skipping, inside matched blocks. GC content, oligo length for PMO, position from the acceptor and ESE content all land near +0.25; the combined rank sum reaches +0.287 and the fitted model +0.331. ViennaRNA opening energy scores +0.003, OligoWalk's break_target +0.000, and Pangolin's splice-site probability −0.005.](figures/feature-scoreboard.svg)
+![Spearman rho of each candidate feature against measured skipping, inside matched blocks. GC content, oligo length for PMO, position from the acceptor and ESE content all land near +0.25; the combined rank sum reaches +0.331 and the fitted model +0.326. ViennaRNA opening energy scores +0.003, OligoWalk's break_target +0.000, and Pangolin's splice-site probability −0.005.](figures/feature-scoreboard.svg)
 
 **Figure 1.** Every feature tried, against real measured skipping, inside blocks
 matched on source, exon, chemistry and length. Per-feature n in

@@ -91,11 +91,23 @@ class TestLengthBias:
             means[length] = sum(group) / len(group)
         assert max(means.values()) - min(means.values()) < 0.01, means
 
-    def test_best_score_in_each_group_is_zero(self, mixed_lengths):
+    def test_each_group_is_ranked_from_its_own_best(self, mixed_lengths):
+        """The best rank in a group is 0, or the averaged rank of a tie for best.
+
+        Binding energy is continuous and effectively never ties, so its best
+        rank is exactly 0. ESE sums are coarse and the best value is often
+        shared, in which case every candidate holding it gets the mean of the
+        positions they span -- which is above 0 and must be, or the tie would
+        be resolved by array index, i.e. by position along the exon.
+        """
         for length in (20, 25, 30):
             group = [c for c in mixed_lengths if c.candidate.length == length]
             assert min(c.rank_binding for c in group) == 0.0
-            assert min(c.rank_ese for c in group) == 0.0
+            best_ese = max(c.regulatory.esr_sum for c in group)
+            tied = [c for c in group if c.regulatory.esr_sum == best_ese]
+            expected = (len(tied) - 1) / 2 / (len(group) - 1)
+            assert min(c.rank_ese for c in group) == pytest.approx(expected)
+            assert all(0.0 <= c.rank_ese <= 1.0 for c in group)
 
     def test_single_length_ordering_is_unaffected(self, genome):
         """The fix must not disturb the already-benchmarked single-length case."""
