@@ -367,7 +367,20 @@ that beat it in vitro.
 3. **Test the shortlist.** The ranking is a hypothesis generator at rho ≈ 0.29.
    Twenty candidates per exon is a wet-lab panel, not a decision.
 4. **Chase the eSkip2 dataset and weights** from the authors rather than
-   waiting for publication.
+   waiting for publication. The eSkip2 preprint appeared in May 2026
+   (bioRxiv 2026.05.05.722571); code, weights and curated data are still
+   unreleased. See `docs/literature-and-patent-sweep.md`.
 5. **Price the duplication programme properly.** It is the strongest
    mechanism, has human proof with approved drugs, and two of its three exons
    appear unclaimed.
+
+---
+
+## Later reading
+
+A broad sweep of the literature and patent space, done in December 2026, is in
+`docs/literature-and-patent-sweep.md`. Three things in it bear on the list
+above: delivery format now outweighs site choice by roughly an order of
+magnitude in vivo; paired-site and bipartite ASO designs beat single-site ones
+by 65–100× in one matched comparison; and MFASS (GEO GSE120695) is a large
+public splicing dataset we have not used.
