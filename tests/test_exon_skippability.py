@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from dmdskip.stats import spearman
+
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = ROOT / "data" / "predictions" / "exon_skippability.tsv"
 
@@ -108,7 +110,10 @@ def test_table_is_complete_and_consistent():
 def test_the_ranking_is_not_a_proxy_for_exon_length():
     """If it were, it would be measuring opportunity to search, not site quality.
 
-    Measured Spearman is +0.008; this asserts only that it stays near zero.
+    Measured Spearman is +0.076; this asserts only that it stays near zero.
+    The rate column has many ties at zero, so it must be ranked with
+    dmdskip.stats, which averages them -- an index-ordered ranking of a
+    mostly-tied column reproduces the table's own sort order instead.
     """
     with TABLE.open() as handle:
         rows = list(
@@ -118,19 +123,4 @@ def test_the_ranking_is_not_a_proxy_for_exon_length():
         )
     lengths = [float(row["exon_length_nt"]) for row in rows]
     rates = [float(row["hq_zone_rate"]) for row in rows]
-
-    def ranks(values):
-        order = sorted(range(len(values)), key=lambda i: values[i])
-        out = [0.0] * len(values)
-        for position, index in enumerate(order):
-            out[index] = float(position)
-        return out
-
-    a, b = ranks(lengths), ranks(rates)
-    mean_a = sum(a) / len(a)
-    mean_b = sum(b) / len(b)
-    num = sum((a[i] - mean_a) * (b[i] - mean_b) for i in range(len(a)))
-    den = (
-        sum((v - mean_a) ** 2 for v in a) * sum((v - mean_b) ** 2 for v in b)
-    ) ** 0.5
-    assert abs(num / den) < 0.25
+    assert abs(spearman(lengths, rates)) < 0.25

@@ -39,6 +39,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from dmdskip.stats import ranks  # noqa: E402
 from dmdskip.features import regulatory  # noqa: E402
 from dmdskip.features.accessibility import (  # noqa: E402
     AccessibilityScanner,
@@ -221,11 +222,8 @@ def main() -> int:
 
         # Candidate scoring functions, as equal-weight rank sums within block.
         def rank_within(values: list[float]) -> list[float]:
-            order = sorted(range(len(values)), key=lambda i: values[i])
-            out = [0.0] * len(values)
-            for position, index in enumerate(order):
-                out[index] = position / max(1, len(order) - 1)
-            return out
+            top = max(1, len(values) - 1)
+            return [position / top for position in ranks(values)]
 
         for label, names in COMBOS.items():
             columns = [

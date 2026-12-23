@@ -23,28 +23,16 @@ from __future__ import annotations
 import argparse
 import csv
 import statistics as st
+import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from dmdskip.stats import spearman  # noqa: E402
+
 MIN_OLIGOMERS = 5
 MIN_SOURCES = 3
-
-
-def spearman(a: list[float], b: list[float]) -> float:
-    def ranks(values: list[float]) -> list[float]:
-        order = sorted(range(len(values)), key=lambda i: values[i])
-        out = [0.0] * len(values)
-        for position, index in enumerate(order):
-            out[index] = float(position)
-        return out
-
-    ra, rb = ranks(a), ranks(b)
-    ma, mb = st.mean(ra), st.mean(rb)
-    num = sum((ra[i] - ma) * (rb[i] - mb) for i in range(len(a)))
-    den = (
-        sum((v - ma) ** 2 for v in ra) * sum((v - mb) ** 2 for v in rb)
-    ) ** 0.5
-    return num / den if den else float("nan")
 
 
 def load(directory: Path) -> dict[int, list[tuple[float, str, str]]]:

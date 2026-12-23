@@ -2,7 +2,7 @@
 # Hand-transcribed from the output of the scripts named in the `script` column,
 # which are the only authority for these numbers; re-run them before quoting.
 # Every rho is Spearman against measured skipping percentage INSIDE matched
-# blocks, so none of it is contaminated by the per-filing authorship offset.
+# blocks, so none of it is contaminated by the per-filing source offset.
 # `family`: content | position | chemistry | structure | splicing | combined.
 # Figures built from this file by scripts/build_figures.py.
 feature	family	rho	n_note	script	verdict
@@ -10,7 +10,7 @@ GC content	content	0.258	2,459 measurements in matched blocks	scripts/benchmark_
 Oligo length (PMO)	chemistry	0.258	PMO rows only; 2'-OMe is 0.000	scripts/analyse_length_effect.py	predicts, PMO only
 Position from acceptor	position	0.251	225 matched groups	scripts/benchmark_features.py	predicts
 ESE content (ESRseq)	content	0.254	same blocks as GC; overlaps GC	scripts/benchmark_features.py	predicts
-Combined rank sum	combined	0.287	the committed heuristic in src/dmdskip/score.py	scripts/validate_against_measurements.py	predicts
+Combined rank sum	combined	0.331	the committed heuristic in src/dmdskip/score.py	scripts/validate_against_measurements.py	predicts
 Fitted model, held-out exons	combined	0.331	within-exon ranking, exon-level split	scripts/fit_eskip_model.py	predicts
 ViennaRNA opening energy	structure	0.003	3,754 measurements / 118 blocks	scripts/benchmark_features.py	does not predict
 OligoWalk break_target	structure	0.000	565 measurements / 58 groups	data/validation/scripts/vs_measured.py	does not predict

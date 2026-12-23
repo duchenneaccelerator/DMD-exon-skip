@@ -77,11 +77,11 @@ carrying the opposite sign would be invisible to it, and a site rich in Tra2β m
 would look good to us and behave badly. `scripts/test_tra2beta.py` counts the
 CLIP-derived Tra2β motifs of [Grellscheid et al. 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3240583)
 — AGAAGA, core AGAA, essential GAA — on the target strand, inside the same matched
-blocks. Every one comes out **positive**, not negative: AGAAGA +0.047, AGAA +0.107,
-GAAG +0.028, GAA +0.087, against +0.157 for our own pooled ESE density. **[computed]**
+blocks. Every one comes out **positive**, not negative: AGAAGA +0.036, AGAA +0.103,
+GAAG +0.005, GAA +0.081, against +0.158 for our own pooled ESE density. **[computed]**
 Two caveats keep this from closing the question. The full AGAAGA consensus appears in
 only 40 of 2,751 sites, so the specific motif is badly underpowered; and AGAA and GAA
-correlate with our pooled ESE term at +0.462 and +0.501, so they are substantially the
+correlate with our pooled ESE term at +0.494 and +0.512, so they are substantially the
 same signal. A clean test needs ESEfinder's Tra2β position weight matrix, which is what
 the 2009 paper used and which we do not have. On the evidence we can bring, **there is
 no sign that Tra2β motifs mark bad target sites.**
@@ -226,44 +226,55 @@ Where the clinically relevant exons land **[computed]**:
 
 **The index does not predict measured skipping across exons, and is not offered
 as doing so.** Against the per-exon measured response (mean within-source rank
-of skipping, 49 exons with ≥ 5 measurements): raw rho **+0.145**, and **partial
-rho −0.036 once exon number is controlled**. **[computed]** The raw figure is
-carried by position along the gene, not by the index. For scale, the two
-confounds in the same comparison are rho **+0.689** for exon number and
-**−0.474** for measurement count: how much the field has studied an exon moves
-the apparent response far more than anything we compute.
+of skipping, 49 exons with ≥ 5 measurements): raw rho **+0.152**, and **partial
+rho −0.032 once exon number is controlled**. **[computed]** The raw figure is
+−0.121, which is also nothing. For scale, the two confounds in the same
+comparison are rho **−0.341** for exon number and **−0.127** for measurement
+count.
+
+**These three confound figures were recomputed on 2026-12-23 and two of them
+moved a long way.** The per-exon measured response ranks each source's
+measurements against each other, and **45% of those measurements sit in a tie
+group** — percent-skipping is full of exact zeros, exact hundreds and round
+figure-read values. The old code broke those ties by row order, and the export
+is 97.7% sorted by exon number within each source, so tied measurements were
+being ranked *in exon-number order*. That manufactured the previously reported
+rho **+0.689** between exon number and measured response; tie-averaged it is
+−0.341. Measurement count fell from −0.474 to −0.127 for the same reason. The
+conclusion below is unchanged — the index still does not predict measured
+skipping across exons — but the old claim that research effort was the loudest
+pattern in the data rested partly on an artefact and is withdrawn.
 
 **What controlling for exon number means.** Exon number is the exon's position along
 the gene, 1 to 79, and here it is a **covariate**: a third variable that moves with
 both quantities of interest. It stands in for several real things at once — which
 protein domain the exon encodes, whether it sits in the deletion hotspot (exons
 44–55), how much commercial attention it has had, and which era of oligo chemistry
-was used on it. Measured skipping rises along the gene at +0.689, and our index also
-drifts up along the gene at +0.210, so the two share a trend without either causing
-the other. Controlling for it asks the question again *within* position: among exons
-at a similar point in the gene, does a higher index still go with better measured
-skipping? **+0.145 becomes −0.036, which is zero.** Every apparent bit of agreement
-was both quantities drifting the same way along the gene. **[computed]**
+was used on it. Measured skipping falls along the gene at −0.341, while our index
+drifts up along it at +0.196, so the two share a trend without either causing the
+other. Controlling for it asks the question again *within* position: among exons at
+a similar point in the gene, does a higher index still go with better measured
+skipping? **−0.121 becomes −0.032, which is zero either way.** **[computed]**
 
-What the **−0.474** means in plain words: for each exon, count how many
+What the **−0.127** means in plain words: for each exon, count how many
 measurements of it exist in the database, and separately take its average
-measured skipping rank. Those two numbers move in opposite directions. The exons
-the field has studied hardest — exon 51 with 606 measurements, exon 53 with 741,
-exon 45 with 676 — sit in the middle of the measured range, while exons with
-five measurements apiece land at the extremes, mostly high. That is not biology.
-A heavily tested exon has been tested with every oligo someone could think of,
+measured skipping rank. Those two numbers move weakly in opposite directions. A
+heavily tested exon has been tested with every oligo someone could think of,
 good and bad, so its average is dragged toward the middle; a barely tested exon
 is represented by whichever few oligos someone bothered to publish, which are
-usually the ones that worked. So the loudest pattern in the measured data is how
-much attention an exon has received, and any cross-exon signal has to be larger
-than that to be believed. Ours is not. **[computed]**
+usually the ones that worked. **That mechanism is real, but at −0.127 the effect
+is small — an earlier version of this document put it at −0.474 and called it
+the loudest pattern in the measured data. That figure was a tie-breaking
+artefact and the claim is withdrawn.** What survives is that any cross-exon
+signal still has to clear the exon-number trend, and ours does not.
+**[computed]**
 
 **The index is a genuinely new axis, not a repackaged one.** rho vs exon length
-**+0.008**, vs the existing design-filter pass rate **+0.084**, vs exon number
-**+0.210**. **[computed]**
+**+0.076**, vs the existing design-filter pass rate **+0.134**, vs exon number
+**+0.196**. **[computed]**
 
 **It is threshold-sensitive.** Loosening R4/R5 from "both" to "either" gives a
-ranking that agrees with the strict one at Spearman **+0.519** — moderate, not
+ranking that agrees with the strict one at Spearman **+0.551** — moderate, not
 robust. **[computed]** Both columns are in the TSV so the sensitivity is visible
 rather than hidden.
 
@@ -360,15 +371,25 @@ We tested what we could against our own data, by
 
 | Test | Result | Verdict |
 |---|---|---|
-| Their Figure 1 classes vs our measured response | slow 0.650, fast 0.556, Mann-Whitney U = 9 of 15 | Direction agrees, three exons a side, no power **[computed]** |
-| Their full exon set pooled | slow 0.484, fast 0.575, U = 11 of 36 | Direction reverses **[computed]** |
-| Flanking intron length, all 49 measured exons | rho −0.368, −0.461 controlling for exon number | Looks like the strongest cross-exon signal we have **[computed]** |
-| The same, on the 27 better-measured exons | rho **+0.183** | Sign flips. Not a finding. **[computed]** |
+| Their Figure 1 classes vs our measured response | slow 0.472, fast 0.428, Mann-Whitney U = 12 of 15 | Direction agrees, three exons a side, no power **[computed]** |
+| Their full exon set pooled | slow 0.477, fast 0.450, U = 25 of 36 | Direction still agrees, still no power **[computed]** |
+| Flanking intron length, all 49 measured exons | rho −0.112, −0.137 controlling for exon number | Near zero **[computed]** |
+| The same, on the 27 better-measured exons | rho **−0.078** | Also near zero. Not a finding. **[computed]** |
 
 Intron length is only a proxy for retention time, and a poor one: the longest
 introns in the gene flank the deletion hotspot, which is also where nearly all
-the measurements are (rho +0.421 between upstream intron length and measurement
+the measurements are (rho +0.435 between upstream intron length and measurement
 count). Our database cannot settle this, in either direction.
+
+**All four rows were recomputed on 2026-12-23 and all four moved**, because the
+per-exon measured response they are built on was being ranked with ties broken
+by row order (see section 4). Two things change. The intron-length correlation
+drops from −0.368 to −0.112, so it is no longer "the strongest cross-exon signal
+we have" and no longer flips sign on the better-measured half — it was never a
+signal. And the pooled comparison, which previously *reversed* the published
+direction, now agrees with it weakly. **Our replication attempt therefore
+contradicts Goossens et al. less than this document used to say it did.** It
+still has no power at three to six exons a side, so it is not support either.
 
 **The cheapest useful thing anyone could do with this project right now is ask
 Goossens and Aartsma-Rus for their raw data.** The paper states that it is
@@ -407,8 +428,8 @@ then decide whether that number means anything. **[computed]**
 
 **It partly measures how often an exon has been tried.** The maximum of N draws
 rises with N whatever the biology. Peak correlates with number of measurements at
-**+0.305**, with distinct oligomers at **+0.296**, with distinct reporting sources
-at **+0.297**. Exon 45 has 251 oligomers on record; exon 35 has 3.
+**+0.372**, with distinct oligomers at **+0.328**, with distinct reporting sources
+at **+0.333**. Exon 45 has 251 oligomers on record; exon 35 has 3.
 
 **It saturates at the top and is anecdotal at the bottom.** Eight exons report a
 peak of exactly 100.0%, so the index cannot separate them at all:
@@ -438,7 +459,7 @@ independent sources leaves **30 of 79 exons**. For the other 49 a peak is one
 person's best result.
 
 **And the two indices measure unrelated things:** peak against designability scores
-**+0.033** over 76 exons, **−0.043** on the 30 well-evidenced ones. That is not a
+**−0.026** over 76 exons, **−0.083** on the 30 well-evidenced ones. That is not a
 contradiction to resolve. Peak answers "has anyone managed it here yet",
 designability answers "how many places are there to aim", and neither answers "will
 this exon skip well".

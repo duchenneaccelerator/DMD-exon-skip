@@ -32,8 +32,9 @@ splicing enhancer content.
 
 ![What predicts skipping and what does not](docs/figures/feature-scoreboard.svg)
 
-The combined ranking correlates with measured efficiency at **rho 0.287**.
-That is a useful hypothesis generator and not a predictor.
+The combined ranking correlates with measured efficiency at **rho 0.331**.
+That is a useful hypothesis generator and not a predictor. Treat its output as
+a wet-lab panel to test, not a decision.
 
 **Position from the acceptor is the strongest single factor**, and it is the
 one the dashboard is built around:
@@ -50,13 +51,12 @@ all written to hold to them.
    on the available data will not fix that: predicting an absolute percentage
    has negative R² on held-out exons for every feature set tried.
 2. **Reported skipping is not comparable across filings.** The same molecule
-   is reported from 0.06% to 90.50% across the documents that report it — a
-   spread larger than any sequence feature measured here. Which document a row
-   came from and what conditions it records explain the *same* variance and
-   cannot be separated, so this is not evidence that applicants flatter their
-   own molecules; it is a reason to compare nothing across filings. Everything
-   downstream blocks on `(source, exon, chemistry, length, concentration,
-   delivery, cell type)`.
+   is reported from 0.06% to 90.50% across filings — a per-source offset larger
+   than any sequence feature measured here. It is an assay effect, not an
+   authorship effect: source and recorded conditions explain the same variance
+   and the data cannot tell them apart.
+   Everything downstream blocks on `(source, exon, chemistry, length,
+   concentration, delivery, cell type)` for that reason.
 3. **Check the evidence before trusting a rank.** Four exons hold about two
    thirds of all usable measurements; 46 of the covered exons have fewer than
    ten, and our own lead exons 35 and 34 have five and nine.
@@ -248,6 +248,8 @@ scripts/
   build_exon_skippability.py          cross-exon designability ranking
   validate_exon_skippability.py       what that ranking does and does not support
   build_provenance.py                 the source registry
+  fetch_mfass.py                      download the MFASS variant table
+  analyse_mfass.py                    our design rules vs an independent assay
   build_figures.py                    every figure in docs/REPORT.md
   build_exon_priority_page.py         the browsable priority table
   build_exon_dashboard.py             the per-exon dashboard
@@ -261,6 +263,11 @@ docs/
                           cross-exon skipping efficiency is not predictable
   data-provenance.md      where every number comes from, and what may be
                           compared with what
+  mfass.md                an independent assay's verdict on our design rules:
+                          the ESE term holds, the acceptor-zone rule does not
+                          transfer at single-base scale
+  dataset-shortlist.md    public datasets worth going and getting, ranked by
+                          what each would actually settle
 
 data/
   reference/              DMD transcript and genomic references
@@ -268,6 +275,8 @@ data/
   validation/             known-ASO set and the OligoWalk benchmark
   prevalence/             UMD-DMD mutation prevalence
   predictions/            ranked candidates for all 79 exons
+  mfass/                  MFASS rule-test results (the variant table itself
+                          is gitignored; scripts/fetch_mfass.py pulls it)
   provenance/             one row per source: citation, licence, assay,
                           and what each number means
   eskip/                  derived aggregates of the measurement database:

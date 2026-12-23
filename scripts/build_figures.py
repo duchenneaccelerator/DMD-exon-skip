@@ -40,6 +40,12 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+
+# Deterministic output. Without these, every rebuild rewrites every figure:
+# matplotlib stamps the current time into the SVG metadata and salts its
+# internal element ids randomly, so a no-op rebuild produced a 600-line diff
+# across five committed files and buried any real change in it.
+matplotlib.rcParams["svg.hashsalt"] = "dmd-exon-skip"
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
@@ -109,7 +115,7 @@ def tidy(ax) -> None:
 def save(fig, out: Path, name: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     path = out / name
-    fig.savefig(path, bbox_inches="tight")
+    fig.savefig(path, bbox_inches="tight", metadata={"Date": None})
     plt.close(fig)
     print(f"wrote {path.relative_to(ROOT)}")
 
