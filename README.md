@@ -66,13 +66,14 @@ all written to hold to them.
 ```bash
 pip install -e ".[dev]"
 pip install ViennaRNA                # needed by the scoring scan
-python scripts/build_reference.py    # NM_004006 transcript, exon lengths
-python scripts/build_sequences.py    # NG_012232 genomic sequence and spans
 pytest
 ```
 
-Both build scripts fetch from NCBI. The genomic FASTA is 2.2 MB and
-gitignored; everything else they write is committed.
+**No network call is needed.** Both reference records are committed: the
+NM_004006 transcript tables and the 2.2 MB NG_012232 RefSeqGene FASTA that the
+candidate scan reads. `scripts/build_reference.py` and
+`scripts/build_sequences.py` refetch them from NCBI and are worth running only
+to check the committed copies against the current records.
 
 Optional extras: `.[model]` for the fitted model and feature benchmarks,
 `.[figures]` to rebuild the figures, `.[fold]` for ViennaRNA.

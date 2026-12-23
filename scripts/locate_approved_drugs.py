@@ -20,7 +20,7 @@ that the heuristic works: four molecules are four weak labels, and eteplirsen
 sits near the 64th percentile of its own exon under every scheme we have
 tried. That is recorded rather than tuned away.
 
-Needs the genomic reference, which is gitignored:
+Reads the committed genomic reference; to refetch it from NCBI:
     python scripts/build_sequences.py
 
 Usage:

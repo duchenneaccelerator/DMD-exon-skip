@@ -13,7 +13,7 @@ The answer is not "near the top". That is the point of running it: the two
 rankers are not variations on one ordering, and a table that showed only the
 heuristic's best candidate would hide that completely.
 
-Needs the genomic reference, which is gitignored:
+Reads the committed genomic reference; to refetch it from NCBI:
     python scripts/build_sequences.py
 
 Usage:
