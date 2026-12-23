@@ -269,6 +269,16 @@ artefact and the claim is withdrawn.** What survives is that any cross-exon
 signal still has to clear the exon-number trend, and ours does not.
 **[computed]**
 
+**Correction, re-run on the corrected corpus.** Re-running this comparison with
+the source audit's exclusions applied (`docs/corrected-corpus-rerun.md`) moves
+**−0.127 to +0.032** — the sign flips. Both values are nothing, so the
+paragraph above survives as a mechanism and the conclusion is unchanged, but
+**the number itself should not be quoted in either direction.** The same re-run
+leaves the index's own figures where they are: raw −0.121 to −0.126, partial
+−0.032 to +0.018. It also cuts the comparison from 49 exons to **17**, because
+removing a few hundred rows takes whole sources below the five-row floor this
+response is built on. **[computed]**
+
 **The index is a genuinely new axis, not a repackaged one.** rho vs exon length
 **+0.076**, vs the existing design-filter pass rate **+0.134**, vs exon number
 **+0.196**. **[computed]**
@@ -391,6 +401,14 @@ direction, now agrees with it weakly. **Our replication attempt therefore
 contradicts Goossens et al. less than this document used to say it did.** It
 still has no power at three to six exons a side, so it is not support either.
 
+**Correction, re-run on the corrected corpus.** With the source audit's
+exclusions applied the intron-length correlation moves again, **−0.112 to
++0.076**, flipping sign for the second time, and the pooled Goossens comparison
+falls to three exons against four with a Mann-Whitney U of **6 of 12 — exactly
+the null value**. This is no longer a replication attempt in either direction;
+it is a sample too small to carry the question, and it should stop being
+presented as one. See `docs/corrected-corpus-rerun.md`. **[computed]**
+
 **The cheapest useful thing anyone could do with this project right now is ask
 Goossens and Aartsma-Rus for their raw data.** The paper states that it is
 available on request to the corresponding author. 153 oligos, matched
@@ -454,12 +472,25 @@ them because almost nobody tried. **One deserves to be taken seriously anyway:**
 Goossens et al. independently found no skipping for exon 65 with their own matched
 PMOs, so two independent sources now agree on that exon.
 
+**Correction: those five zeros are withdrawn.** Re-running on the corrected
+corpus (`docs/corrected-corpus-rerun.md`) leaves **no exon with a peak of 0%**,
+because **every valued row for all five is a censored UWA table cell** — 22, 6,
+2, 4 and 12 rows, 46 in all, 100% of them the word "No skipping" rendered as
+0.00%. After correction those exons have no measurement at all, which is a
+different and more honest statement than a zero. The note about exon 65 stands
+on its own: it rests on Goossens et al., an independent source. What is
+withdrawn is this corpus's apparent corroboration of it, which turns out to be
+one word in one patent table. **[computed]**
+
 **Most exons cannot support it.** Requiring ≥ 5 distinct oligomers from ≥ 3
 independent sources leaves **30 of 79 exons**. For the other 49 a peak is one
 person's best result.
 
 **And the two indices measure unrelated things:** peak against designability scores
-**−0.026** over 76 exons, **−0.083** on the 30 well-evidenced ones. That is not a
+**−0.026** over 76 exons, **−0.083** on the 30 well-evidenced ones. (On the
+corrected corpus, +0.162 over 71 exons and −0.051 on the 14 that still qualify —
+the same verdict from a thinner sample. What sharpens there is why: peak against
+the number of reporting sources rises from +0.333 to **+0.512**.) That is not a
 contradiction to resolve. Peak answers "has anyone managed it here yet",
 designability answers "how many places are there to aim", and neither answers "will
 this exon skip well".
