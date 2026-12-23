@@ -289,6 +289,13 @@ claimed-sequence corpus to run it against — assembling it is the work.
   They are also absent from the 2009 family's exon list. On what was read, exons
   34 and 35 look clear, and the expired 2004 disclosure is useful prior art
   against anyone else's later claim to them.
+  **Qualified 2026-12-23**, from a second sweep run in parallel with this one:
+  **Avidity's pending US2025/0302979A1** (priority 2021-04-02, anti-CD71
+  antibody–oligonucleotide conjugates) **expressly lists DMD exon 35** among its
+  exon-skipping targets. It is an application, its claims were not readable, and
+  a pending application is not a live claim — but it is the single most relevant
+  live filing to our lead exon, and it should be docket-monitored rather than
+  filed away as "clear".
 - **The in-frame rod platform (exons 24–47)** straddles both states: the
   in-frame targets in 24–42 look clear on this read; 43–47 sit inside the live
   2009 specification.
