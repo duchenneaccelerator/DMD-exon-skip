@@ -1,13 +1,18 @@
 # DMD-exon-skip
 
-Exon skip prediction for Duchenne muscular dystrophy.
+In silico ranking of antisense oligonucleotide (ASO) target sites for exon
+skipping in the human *DMD* gene, across all 79 exons, benchmarked against
+thousands of measured skipping efficiencies.
 
-In silico ranking of antisense oligonucleotide (ASO) target sites for
-exon skipping in the human *DMD* gene, across all 79 exons, benchmarked
-against thousands of measured skipping efficiencies.
+**The honest state of things: this is a shortlist worth testing, not a
+predictor worth trusting.**
 
-**Start here: [docs/SYNTHESIS.md](docs/SYNTHESIS.md)** — what we found, including
-the negative results.
+| Read this | For |
+|---|---|
+| **[docs/SYNTHESIS.md](docs/SYNTHESIS.md)** | the findings, including every negative result |
+| **[docs/REPORT.md](docs/REPORT.md)** | the long report with the figures: how the model works, where the data comes from, what each exon looks like |
+| **[docs/data-provenance.md](docs/data-provenance.md)** | where every number came from and which numbers may be compared |
+| the **exon dashboard** | all 79 exons interactively, one at a time (`scripts/build_exon_dashboard.py`) |
 
 ---
 
@@ -25,22 +30,54 @@ correlates with measured skipping at **zero**. What does work is cheap: GC
 content, oligo length (for PMO only), position within the exon, and exonic
 splicing enhancer content.
 
+![What predicts skipping and what does not](docs/figures/feature-scoreboard.svg)
+
 The combined ranking correlates with measured efficiency at **rho 0.331**.
 That is a useful hypothesis generator and not a predictor. Treat its output as
 a wet-lab panel to test, not a decision.
+
+**Position from the acceptor is the strongest single factor**, and it is the
+one the dashboard is built around:
+
+![Skipping by position within the exon](docs/figures/position-effect.svg)
+
+## What you may and may not say with the output
+
+These are the project's rules, and the code, the report and the dashboard are
+all written to hold to them.
+
+1. **Scores are ordinal ranks computed inside one exon.** "Ranks 3rd of 215 in
+   exon 45" is supported. "Will give 40% skipping" is not, and more modelling
+   on the available data will not fix that: predicting an absolute percentage
+   has negative R² on held-out exons for every feature set tried.
+2. **Reported skipping is not comparable across filings.** The same molecule
+   is reported from 0.06% to 90.50% depending on who filed the patent — a
+   per-source offset larger than any sequence feature measured here.
+   Everything downstream blocks on `(source, exon, chemistry, length,
+   concentration, delivery, cell type)` for that reason.
+3. **Check the evidence before trusting a rank.** Four exons hold about two
+   thirds of all usable measurements; 46 of the covered exons have fewer than
+   ten, and our own lead exons 35 and 34 have five and nine.
+4. **A site is not a molecule.** In vivo, delivery chemistry outweighs site
+   choice by roughly an order of magnitude. What this repo produces is a
+   target site under an assumed conjugate chemistry.
 
 ## Install
 
 ```bash
 pip install -e ".[dev]"
-pip install ViennaRNA                # optional, for folding features
-python scripts/build_reference.py    # NM_004006 transcript, exon lengths
-python scripts/build_sequences.py    # NG_012232 genomic sequence and spans
-pytest                               # 178 tests
+pip install ViennaRNA                # needed by the scoring scan
+pytest
 ```
 
-Both build scripts fetch from NCBI. The genomic FASTA is 2.2 MB and
-gitignored; everything else they write is committed.
+**No network call is needed.** Both reference records are committed: the
+NM_004006 transcript tables and the 2.2 MB NG_012232 RefSeqGene FASTA that the
+candidate scan reads. `scripts/build_reference.py` and
+`scripts/build_sequences.py` refetch them from NCBI and are worth running only
+to check the committed copies against the current records.
+
+Optional extras: `.[model]` for the fitted model and feature benchmarks,
+`.[figures]` to rebuild the figures, `.[fold]` for ViennaRNA.
 
 Pangolin is optional and **not recommended** — its splice-site feature scores
 rho -0.005 against real data. See the synthesis.
@@ -58,6 +95,30 @@ About 80 seconds for all 79 exons. Writes:
 - `data/predictions/ranked_candidates.tsv` — top 25 candidates for every one of the 79 exons, with
   every feature
 - `data/predictions/exon_summary.tsv` — one row per exon
+
+### Browse one exon at a time
+
+```bash
+python scripts/build_exon_dashboard.py --out /tmp/exon_dashboard.html
+```
+
+One self-contained page covering all 79 exons: for whichever exon you pick, a
+site map of every ranked candidate window and every published measurement
+located in that exon, drawn against the same axis with the acceptor at zero,
+plus the top 25 windows with sequence, GC, ESE and design-filter flags. The
+rendered page is deliberately **not** committed — it would be a second copy of
+the data, free to drift — so rebuild it from the current tables and republish.
+
+The same map is also committed as a static figure for every exon, in
+[`docs/figures/exons/`](docs/figures/exons/):
+
+![Exon 35 site map](docs/figures/exons/exon-35.svg)
+
+Exon 35 is worth looking at first, because it is where the project's two
+rankers disagree in public: the committed heuristic fills its top 25 with
+windows in the acceptor zone, while the documented lead `H35A(+93+112)` — from
+the model fitted on measured data — sits at +93 and ranks 295th. Which is
+right is not established.
 
 ### Which exons should we go after first?
 
@@ -118,28 +179,42 @@ and marked**, not dropped. A flag is a reason to look twice. Homodimer energy
 is reported but not filtered on: golodirsen homodimerises at −17.4 kcal/mol
 and is an approved drug.
 
+Those four numeric cut-offs are **ours, chosen so that all four approved drugs
+pass**, which is n=4 envelope-fitting. Only the *direction* of the GC,
+position and ESE effects is published (Aartsma-Rus 2009, 156 AONs). The
+nearest published filter, Goossens 2023, is tighter on GC than ours and
+carries a constraint we do not have. Do not read the cut-offs as literature.
+
 ## Validation
 
 All four approved drugs are located in our own reference by reverse complement
 alone, and each reproduces its published coordinate name exactly:
 
-| drug | exon | coordinates | our rank in its exon |
-|---|---|---|---|
-| casimersen | 45 | `H45A(-3+19)` | 1 of 215 |
-| golodirsen | 53 | `H53A(+36+60)` | 14 of 1,003 |
-| viltolarsen | 53 | `H53A(+36+56)` | 25 of 1,003 |
-| eteplirsen | 51 | `H51A(+66+95)` | ~60th percentile |
+| drug | exon | coordinates | rank in its exon | of candidates passing the filter |
+|---|---|---|---|---|
+| casimersen | 45 | `H45A(-3+19)` | 8 of 1,067 | 8 of 685 |
+| golodirsen | 53 | `H53A(+36+60)` | 18 of 1,247 | 18 of 1,003 |
+| viltolarsen | 53 | `H53A(+36+56)` | 27 of 1,247 | 27 of 1,003 |
+| eteplirsen | 51 | `H51A(+66+95)` | 860 of 1,352 | 845 of 1,144 |
 
 Reproducing those four names validates the exon spans, record orientation,
 sense/antisense convention and exon-relative numbering in one go.
 
+Those ranks are **generated, not quoted**: `data/predictions/approved_drug_ranks.tsv`,
+written by `scripts/locate_approved_drugs.py`. An earlier hand-written version
+of this table went stale when the candidate scan started searching into the
+introns, which it must do — casimersen begins three bases upstream of its own
+acceptor and an exon-only scan cannot propose it at all.
+
 Eteplirsen's low rank is probably correct rather than a failure: it is the
 weakest of the four clinically, and published exon 51 panels contain sequences
-that beat it in vitro.
+that beat it in vitro. Four molecules are four weak labels, and this table is a
+coordinate check rather than evidence that the ranking works.
 
 ```bash
 python scripts/validate_against_measurements.py --within-length
 python scripts/benchmark_features.py
+python scripts/locate_approved_drugs.py
 ```
 
 ## Layout
@@ -162,7 +237,10 @@ scripts/
   rank_all_exons.py                   the deliverable
   validate_against_measurements.py    score vs measured skipping
   benchmark_features.py               feature families vs approved drugs
+  locate_approved_drugs.py            where the four approved drugs rank
+  locate_documented_leads.py          where the fitted model's leads rank
   export_features_for_measurements.py features keyed on aso_id
+  build_measurement_sites.py          per-site and blocked derived tables
   umd_dmd_table1.py                   UMD-DMD prevalence parsing
   calibrate_skippability_rules.py     thresholds, derived from measurements
   build_exon_skippability.py          cross-exon designability ranking
@@ -170,9 +248,14 @@ scripts/
   build_provenance.py                 the source registry
   fetch_mfass.py                      download the MFASS variant table
   analyse_mfass.py                    our design rules vs an independent assay
+  build_figures.py                    every figure in docs/REPORT.md
+  build_exon_priority_page.py         the browsable priority table
+  build_exon_dashboard.py             the per-exon dashboard
 
 docs/
-  SYNTHESIS.md            start here
+  SYNTHESIS.md            the findings
+  REPORT.md               the long report, with the figures
+  figures/                committed SVGs, including a site map per exon
   exon-prioritization.md  which exons to target first, and why
   exon-skippability.md    ranking all 79 exons by design options, and why
                           cross-exon skipping efficiency is not predictable
@@ -194,6 +277,9 @@ data/
                           is gitignored; scripts/fetch_mfass.py pulls it)
   provenance/             one row per source: citation, licence, assay,
                           and what each number means
+  eskip/                  derived aggregates of the measurement database:
+                          per-exon counts, located sites, blocked feature
+                          profiles, and the per-filing spread
 ```
 
 ## Design notes
@@ -208,9 +294,16 @@ data/
   the first exonic base, −1 the last intronic base before it, no position 0.
 - **Evaluation splits by exon, never by ASO.** Published panels walk one exon
   in overlapping windows, so an ASO-level split leaks badly.
-- **Measurements block on source.** The same oligomer is reported from 0.1% to
-  90.5% depending on whose patent reports it. Absolute percentages are not
+- **Measurements block on source.** The same oligomer is reported from 0.06%
+  to 90.50% depending on whose patent reports it. Absolute percentages are not
   comparable across filings.
+- **Numbers that could go stale are generated, not typed.** Anything quoted in
+  prose that depends on the code has a script that rewrites it and a table it
+  is read from.
+- **The measurement database is not redistributed.** It carries no licence and
+  the export was made by the project owner as a user of the site. Derived
+  aggregates are committed — counts, located sites, blocked profiles, per-filing
+  spreads — and no oligo sequence from it appears in this repository.
 
 ## What this cannot do
 

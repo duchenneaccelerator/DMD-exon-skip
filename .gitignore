@@ -5,6 +5,7 @@ __pycache__/
 venv/
 *.egg-info/
 .DS_Store
-data/reference/dmd_genomic.fa
+
+# MFASS variant table: large, fetched by scripts/fetch_mfass.py
 data/mfass/snv_data_clean.txt
 data/mfass/mfass_snv.tsv

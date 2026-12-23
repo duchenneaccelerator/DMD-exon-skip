@@ -569,7 +569,7 @@ else.
 ```bash
 pip install -e ".[dev]" && pip install ViennaRNA
 python scripts/build_reference.py        # NM_004006 transcript
-python scripts/build_sequences.py        # NG_012232 genomic sequence (2.2 MB, gitignored)
+python scripts/build_sequences.py        # optional: refetch NG_012232 (2.2 MB, committed)
 
 python scripts/calibrate_skippability_rules.py --measurements DIR   # §2 tables
 python scripts/build_exon_skippability.py                           # the ranking, ~80 s
