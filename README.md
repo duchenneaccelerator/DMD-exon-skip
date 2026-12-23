@@ -168,6 +168,8 @@ scripts/
   build_exon_skippability.py          cross-exon designability ranking
   validate_exon_skippability.py       what that ranking does and does not support
   build_provenance.py                 the source registry
+  fetch_mfass.py                      download the MFASS variant table
+  analyse_mfass.py                    our design rules vs an independent assay
 
 docs/
   SYNTHESIS.md            start here
@@ -176,6 +178,11 @@ docs/
                           cross-exon skipping efficiency is not predictable
   data-provenance.md      where every number comes from, and what may be
                           compared with what
+  mfass.md                an independent assay's verdict on our design rules:
+                          the ESE term holds, the acceptor-zone rule does not
+                          transfer at single-base scale
+  dataset-shortlist.md    public datasets worth going and getting, ranked by
+                          what each would actually settle
 
 data/
   reference/              DMD transcript and genomic references
@@ -183,6 +190,8 @@ data/
   validation/             known-ASO set and the OligoWalk benchmark
   prevalence/             UMD-DMD mutation prevalence
   predictions/            ranked candidates for all 79 exons
+  mfass/                  MFASS rule-test results (the variant table itself
+                          is gitignored; scripts/fetch_mfass.py pulls it)
   provenance/             one row per source: citation, licence, assay,
                           and what each number means
 ```
