@@ -167,12 +167,16 @@ scripts/
   calibrate_skippability_rules.py     thresholds, derived from measurements
   build_exon_skippability.py          cross-exon designability ranking
   validate_exon_skippability.py       what that ranking does and does not support
+  build_provenance.py                 the source registry
+  build_eskip_source_table.py         per-document bibliography of the corpus
 
 docs/
   SYNTHESIS.md            start here
   exon-prioritization.md  which exons to target first, and why
   exon-skippability.md    ranking all 79 exons by design options, and why
                           cross-exon skipping efficiency is not predictable
+  data-provenance.md      where every number comes from, and what may be
+                          compared with what
 
 data/
   reference/              DMD transcript and genomic references
@@ -180,6 +184,8 @@ data/
   validation/             known-ASO set and the OligoWalk benchmark
   prevalence/             UMD-DMD mutation prevalence
   predictions/            ranked candidates for all 79 exons
+  provenance/             one row per source, and the 105 documents behind
+                          the measurement corpus
 ```
 
 ## Design notes
