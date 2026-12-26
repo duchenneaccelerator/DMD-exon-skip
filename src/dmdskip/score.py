@@ -68,6 +68,7 @@ from .features.splicesite import (
 )
 from .sequence import GenomicReference
 from .stats import ranks as tied_ranks
+from .variants import load_common_variants
 
 # Bounds chosen so that all four approved drugs pass. They span GC 0.43-0.57,
 # longest homopolymer run 3, and no G-quadruplex motif.
@@ -206,6 +207,7 @@ def score_exon(
     step: int = 1,
     flank: int = 200,
     use_splice_site: bool = False,
+    variant_filter: bool = True,
 ) -> list[ScoredCandidate]:
     """Rank every candidate in one exon, best first.
 
@@ -220,6 +222,14 @@ def score_exon(
     drug benchmark, which was n=4 overfitting. The feature is kept because its
     ``covers_acceptor`` / ``covers_donor`` flags are descriptively useful, not
     because it predicts.
+
+    ``variant_filter`` rejects candidates whose window covers a common variant
+    (``data/reference/dmd_common_variants.tsv``, gnomAD allele frequency 0.001
+    or more): one ASO is given to every patient, so a polymorphic site means a
+    mismatched oligo for some of them. It is a **filter and never a rank
+    term**, for the reason set out in :mod:`dmdskip.variants`. A window the
+    table cannot reach gets an advisory ``variant_coverage_unknown`` flag that
+    does not fail it, since "not checked" is not "found clean".
     """
     context = genome.exon_context(exon, flank=flank)
     scanner = AccessibilityScanner(context.sequence)
@@ -284,9 +294,20 @@ def score_exon(
             descending=True,
         )
 
+    variants = load_common_variants() if variant_filter else None
+
     scored = []
     for i, candidate in enumerate(candidates):
         flags = design_flags(candidate.aso, accessibility[i].self_energy)
+        advisory: tuple[str, ...] = ()
+        if variants is not None:
+            start = context.to_exon_relative(candidate.offset)
+            end = context.to_exon_relative(candidate.offset + candidate.length - 1)
+            for flag in variants.flags(exon, start, end):
+                if flag == "variant_coverage_unknown":
+                    advisory += (flag,)
+                else:
+                    flags += (flag,)
         splice_rank = rank_splice[i] if rank_splice is not None else None
         total = rank_binding[i] + rank_ese[i] + rank_position[i]
         if splice_rank is not None:
@@ -304,7 +325,7 @@ def score_exon(
                 acceptor_distance=distances[i],
                 score=total,
                 passes=not flags,
-                flags=flags,
+                flags=flags + advisory,
             )
         )
 
