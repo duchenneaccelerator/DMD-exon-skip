@@ -234,6 +234,17 @@ site. **Exon 34 does not.** Its lead `H34A(+37+56)` overlaps what had looked
 like a separate second site by 14 nt, so that exon offers one region, not two.
 Exon 34 remains a co-lead on pass rate and is weaker on site independence.
 
+> **Walked back, December 2026, by the common-variant filter.** `H35A(+19+48)`
+> covers **rs61733574** at exon 35 position +33, allele frequency 0.0039 in
+> gnomAD `gnomad_r4`. One ASO goes to every patient, so a polymorphic site is
+> a mismatched oligo for some of them. Exon 35's fallback is therefore
+> **`H35A(+81+110)` only**, which overlaps the lead — the same shape of
+> problem exon 34 already had. Both leads and all four approved drugs are
+> themselves clear. The pass rates quoted just above (34 at 89%, 35 at 88%,
+> 23 at 72%) are **pre-filter**: with it they are **34 at 89.3%, 35 at 69.5%,
+> 23 at 53.4%**, which reverses the ordering of the two lead exons. See
+> [`docs/variant-filter.md`](variant-filter.md).
+
 **Corrections to the earlier arithmetic [E]:** rare exons are 0.05–1.8% of
 DMD, not >2%. The 450-patient figure implies a 15,000 US denominator; at a
 more defensible 8,000–12,000 it is 240–360. Sarepta's PMO franchise (~$1.0B/yr
@@ -259,6 +270,7 @@ percentages, within groups matched on source, chemistry, exon and length.
 | Fitted model, held-out exons, with ESE | **0.331** | minutes to train |
 | RNA folding accessibility | **0.000–0.019** | ~1 min/exon |
 | Pangolin splice-site probability | **-0.005** | ~2 s/exon |
+| phyloP100way conservation | **+0.053** (**-0.004** given ESE) | one UCSC call |
 
 **Where you bind beats what you bind.** In the fitted model, distance from the
 donor and from the acceptor rank first and fifth of 31 features. The

@@ -563,8 +563,10 @@ between them:
 3. **The absolute rules in this document** — calibrated on the same measurements
    but as cut points rather than a fit, so they work across exons.
 
-How far apart 1 and 2 are: the documented lead `H35A(+93+112)` ranks **295 of
-959** passing candidates under the heuristic, `H34A(+37+56)` **341 of 931**.
+How far apart 1 and 2 are: the documented lead `H35A(+93+112)` ranks **182 of
+755** passing candidates under the heuristic, `H34A(+37+56)` **341 of 931**.
+(Exon 35's passing pool fell from 959 when the common-variant filter was
+added — see [`variant-filter.md`](variant-filter.md). Exon 34's did not move.)
 **[computed]** All pass the design filter; none is near the heuristic's top 25.
 And ranker 3 disagrees with ranker 2 too — both documented leads fail R3,
 `H35A(+93+112)` sitting 51% of the way into its exon.

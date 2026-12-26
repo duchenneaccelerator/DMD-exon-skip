@@ -74,7 +74,7 @@ under the heuristic:
 
 | exon | documented lead | rank under the heuristic |
 |---|---|---|
-| 35 | `H35A(+93+112)` | 295 of 959 passing candidates |
+| 35 | `H35A(+93+112)` | 182 of 755 passing candidates |
 | 34 | `H34A(+37+56)` | 341 of 931 |
 | 55 | `H55A(-1+20)` | 73 of 1,010 |
 

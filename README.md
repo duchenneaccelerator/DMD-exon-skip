@@ -194,13 +194,18 @@ alone, and each reproduces its published coordinate name exactly:
 
 | drug | exon | coordinates | rank in its exon | of candidates passing the filter |
 |---|---|---|---|---|
-| casimersen | 45 | `H45A(-3+19)` | 8 of 1,067 | 8 of 685 |
-| golodirsen | 53 | `H53A(+36+60)` | 18 of 1,247 | 18 of 1,003 |
-| viltolarsen | 53 | `H53A(+36+56)` | 27 of 1,247 | 27 of 1,003 |
-| eteplirsen | 51 | `H51A(+66+95)` | 857 of 1,352 | 842 of 1,144 |
+| casimersen | 45 | `H45A(-3+19)` | 8 of 1,067 | 6 of 546 |
+| golodirsen | 53 | `H53A(+36+60)` | 18 of 1,247 | 18 of 932 |
+| viltolarsen | 53 | `H53A(+36+56)` | 27 of 1,247 | 27 of 932 |
+| eteplirsen | 51 | `H51A(+66+95)` | 857 of 1,352 | 837 of 1,058 |
 
 Reproducing those four names validates the exon spans, record orientation,
-sense/antisense convention and exon-relative numbering in one go.
+sense/antisense convention and exon-relative numbering in one go. UCSC's
+NM_004006.3 blocks now confirm all 79 exon lengths independently; see
+[`docs/variant-filter.md`](docs/variant-filter.md).
+
+The passing-candidate column shrank in December 2026 when the common-variant
+filter was added. All four drugs are themselves clear of common variants.
 
 Those ranks are **generated, not quoted**: `data/predictions/approved_drug_ranks.tsv`,
 written by `scripts/locate_approved_drugs.py`. An earlier hand-written version

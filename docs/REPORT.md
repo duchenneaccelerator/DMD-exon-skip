@@ -250,7 +250,7 @@ A and B are near-unrelated on the exon that matters most to us. Measured by
 
 | exon | documented lead (ranker B) | its rank under ranker A |
 |---|---|---|
-| 35 | `H35A(+93+112)` | 295 of 959 passing candidates |
+| 35 | `H35A(+93+112)` | 182 of 755 passing candidates |
 | 34 | `H34A(+37+56)` | 341 of 931 |
 | 55 | `H55A(-1+20)` | 73 of 1,010 |
 
