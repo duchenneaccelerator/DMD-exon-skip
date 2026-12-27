@@ -81,7 +81,7 @@ windows of one length. It cannot express any of: a paired-site oligo, a 12+12
 bipartite design, or a decoy tail. Adding paired-site generation is cheap — it
 is a second pass over the ranked window list with a spacing constraint — and it
 is the only change on this list that our existing scoring could rank today.
-This also reframes the "28 of 79 exons have no high-quality acceptor-zone site"
+This also reframes the "30 of 79 exons have no high-quality acceptor-zone site"
 result [C]: a second-best site elsewhere in the exon may be a partner rather
 than a consolation.
 

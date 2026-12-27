@@ -217,7 +217,7 @@ Top 20 of 79 **[computed]**:
 
 Full table, all 79 exons: `data/predictions/exon_skippability.tsv`.
 
-**28 of 79 exons have no high-quality site in the acceptor zone at all.**
+**30 of 79 exons have no high-quality site in the acceptor zone at all.** (Was 28 before the common-variant filter; exon 23 lost its whole zone. See [`exons-1-25.md`](exons-1-25.md).)
 **[computed]** That is the most useful thing in the table: it is a hard,
 absolute, cross-exon statement about design options, and it does not depend on
 which of our rankers is right.
