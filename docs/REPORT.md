@@ -269,7 +269,7 @@ fails three of five) [C]. Those failures are recorded, not tuned away — tuning
 them away on n = 4 is the Pangolin trap again.
 
 One claim survives whichever ranker is right, because it is a statement about
-absolute sequence properties: **28 of 79 exons contain no high-quality site in
+absolute sequence properties: **30 of 79 exons contain no high-quality site in
 the acceptor zone at all** [C].
 
 ---
